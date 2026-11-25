@@ -17,6 +17,8 @@ const apiRoutes = {
 		removeAccount: 'user/change-password',
 	},
 	categories: 'categories',
+	dashboard: 'dashboard/summary',
+	breakdown: 'ai/task-breakdown',
 	events: {
 		getAll: 'events',
 		createEvent: 'events',
@@ -25,10 +27,10 @@ const apiRoutes = {
 	},
 	tags: 'tags',
 	tasks: {
-		getAll: 'user/change-password',
+		getAll: 'tasks',
 		createTask: 'tasks',
 		getTaskById: id => `tasks/${id}`,
-		updateTaskById: id => `tasks/${id}{`,
+		updateTaskById: id => `tasks/${id}`,
 		removeTask: id => `tasks/${id}`,
 		createSubTask: id => `tasks/${id}/subtasks`,
 		updateSubTask: id => `tasks/subtasks/${id}`,

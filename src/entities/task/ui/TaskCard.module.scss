@@ -1,0 +1,9 @@
+.row { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #ffffff0c; border-radius:8px; background:#ffffff07; min-width:0; }
+.row input { width:16px; height:16px; flex:none; accent-color:var(--accent-color); cursor:pointer; }
+.title { flex:1; min-width:0; text-align:left; color:var(--text-color); font-size:13px; line-height:1.4; }
+.title span,.title small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.title small { color:var(--main-color); font-size:11px; }
+.row input:checked + .title span { text-decoration:line-through; color:var(--main-color); }
+.badge { font-size:11px; padding:4px 7px; border-radius:5px; background:#1db87a18; color:#48d49b; }
+.badge[data-priority='High'] { background:#ff3b3b18; color:#ff7979; }
+.badge[data-priority='Medium'] { background:#ff982218; color:#ffb25a; }

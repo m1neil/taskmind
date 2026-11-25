@@ -70,6 +70,8 @@
 		opacity: 0;
 		top: 0;
 		left: 0;
-		visibility: hidden;
+		width: 1px;
+		height: 1px;
 	}
+	&:has(input:focus-visible)::before { outline: 2px solid var(--accent-color); outline-offset: 2px; }
 }

@@ -4,6 +4,7 @@ import Error from '../Error'
 const Checkbox = ({
 	label,
 	checked,
+	controlledChecked,
 	notLineThrough,
 	error,
 	classIcon,
@@ -17,7 +18,7 @@ const Checkbox = ({
 				<span>{label}</span>
 				<input
 					type="checkbox"
-					defaultChecked={checked}
+					{...(controlledChecked === undefined ? {defaultChecked: checked} : {checked: controlledChecked})}
 					{...rest}
 				/>
 			</label>

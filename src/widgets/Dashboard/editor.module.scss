@@ -1,0 +1,54 @@
+.dialog,.ai { margin:auto; width:min(560px,95vw); max-height:94vh; overflow:auto; padding:32px; background:#161d2f; color:var(--text-gray-color); border:1px solid #293146; border-radius:16px; color-scheme:dark; }
+.dialog::backdrop,.ai::backdrop {background:#040711bd;}
+.form,.planner {display:grid;gap:16px;min-width:0;}
+.form header,.planner header,.form footer,.subtasks>div,.tags,.field,.proposal {display:flex;align-items:center;gap:10px;}
+.form header,.planner header {justify-content:space-between;margin-bottom:4px;}
+.form h2,.planner h2 {font-size:22px;color:var(--text-color);}
+.form header button,.planner header button {width:32px;height:32px;background:#ffffff09;border-radius:7px;}
+.control,.field,.tags,.subtasks,.query,.proposal {background:var(--dark-bg-color);border:1px solid #ffffff12;border-radius:10px;padding:14px 15px;min-width:0;}
+.control,.field,.tags,.query {min-height:52px;}
+.form textarea {resize:vertical;min-height:76px;max-height:clamp(76px,25vh,200px);overflow-y:auto;width:100%;font:inherit;color:inherit;}
+.form input,.query input {min-width:0;}
+.control,.field,.tags,.query,.newSub input {transition:border-color .3s,box-shadow .3s,background-color .3s;}
+.control:hover,.field:hover,.tags:hover,.query:hover {border-color:#51496c;}
+.control:focus-visible,.field:focus-within,.tags:focus-within,.query:focus-within,.newSub input:focus {outline:none;border-color:var(--accent-color);box-shadow:0 0 0 3px #6c4dff26;}
+.field input:focus,.tags input:focus,.query input:focus {outline:none;}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.field i {color:var(--main-color);}
+.dot {width:10px;height:10px;border-radius:50%;background:#ffa149;flex:none;}
+.dot[data-level='2'] {background:var(--red-color);}
+.dot[data-level='0'] {background:var(--green-color);}
+.subtasks {display:grid;gap:14px;font-size:13px;}
+.subtasks>div {justify-content:space-between;}
+.subtasks button,.tags button {background:#6c4dff20;color:#ae96ff;padding:5px 8px;border-radius:5px;}
+.subList {display:grid;gap:10px;max-height:200px;overflow:auto;padding:3px;}
+.subList>div {display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.newSub {padding:3px;gap:10px;}
+.newSub input {flex:1;min-height:46px;padding:10px 14px;border-radius:8px;background:#151d30;border:1px solid #37415c;color:var(--text-color);font-size:14px;}
+.newSub input:hover:not(:focus) {border-color:#685d88;}
+.newSub button {min-height:40px;padding-inline:14px;}
+.newSub button:disabled {opacity:.5;cursor:default;}
+.subList,.planner>div {scrollbar-width:thin;scrollbar-color:#51496c transparent;overscroll-behavior:contain;}
+.planner>div {max-height:50vh;overflow:auto;padding:2px;}
+.form button,.planner button {transition:background-color .3s,color .3s,box-shadow .3s,filter .3s;}
+.form button:hover:not(:disabled),.planner button:hover:not(:disabled) {filter:brightness(1.14);}
+.form button:focus-visible,.planner button:focus-visible {outline:2px solid var(--accent-color);outline-offset:2px;}
+@media(prefers-reduced-motion:reduce){.dialog *,.ai * {transition-duration:0s!important;}}
+.tags {flex-wrap:wrap;font-size:13px;}
+.tags button {border-radius:14px;}
+.tags input {width:80px;flex:1;}
+.form footer {padding-top:18px;border-top:1px solid #ffffff12;}
+.form footer button:first-child {margin-right:auto;background:linear-gradient(110deg,#895dff,var(--accent-color));}
+.ai {width:min(600px,95vw);}
+.planner h2 {font-size:20px;}
+.planner h2 i {color:#a587ff;}
+.query {display:flex;align-items:center;gap:10px;border-color:#493893;}
+.query button {color:#b5a4ff;font-size:13px;}
+.planner small {color:var(--main-color);}
+.planner small b,.proposal em {padding:4px 7px;border-radius:6px;background:#6c4dff24;color:#b09aff;font-style:normal;font-size:12px;}
+.proposal {gap:10px;padding:12px;margin-bottom:3px;border:0;font-size:14px;}
+.proposal>div {flex:1;}
+.proposal em[data-level='High'] {color:#ff8080;background:#ff303018;}
+.proposal em[data-level='Medium'] {color:#ffb563;background:#ffa03018;}
+.proposal em[data-level='Low'] {color:#60d4a3;background:#20aa6518;}
+.planner p,.form p[role=alert] {font-size:14px;line-height:1.5;}

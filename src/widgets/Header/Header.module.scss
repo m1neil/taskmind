@@ -1,0 +1,9 @@
+.header,.search { display:flex; align-items:center; gap:12px; }
+.search,.bell { background:#161d2f; border:1px solid #ffffff10; border-radius:10px; }
+.search { flex:1; padding:0 14px; height:44px; }
+.search:focus-within { outline:1px solid var(--accent-color); }
+.search input { outline:0; color:var(--text-color); min-width:0; }
+.search kbd { white-space:nowrap; font-size:10px; background:#ffffff08; padding:4px; border-radius:4px; }
+.bell,.avatar { width:40px; height:40px; display:grid; place-items:center; }
+.bell:disabled { cursor:default; }
+.avatar { border-radius:50%; font-weight:700; color:white; background:var(--accent-color); }
