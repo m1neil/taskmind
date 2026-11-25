@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 14 14"
+   width="14.000000"
+   height="14.000000"
+   fill="none"
+   customFrame="#000000"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="grip-vertical.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="55.214286"
+     inkscape:cx="7.0090556"
+     inkscape:cy="7"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <rect
+     id="grip-vertical"
+     width="14.000000"
+     height="14.000000"
+     x="0.000000"
+     y="0.000000" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#3d4f6e;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 5.25,5.8339844 C 4.6125771,5.8339844 4.0839844,6.3625771 4.0839844,7 4.0839844,7.6374229 4.6125771,8.1660156 5.25,8.1660156 5.8874229,8.1660156 6.4179687,7.6374229 6.4179687,7 6.4179687,6.3625771 5.8874229,5.8339844 5.25,5.8339844 Z"
+     id="Oval 10" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#3d4f6e;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="m 5.25,1.75 c -0.6374229,0 -1.1660156,0.5285927 -1.1660156,1.1660156 0,0.6374229 0.5285927,1.1679688 1.1660156,1.1679688 0.6374229,0 1.1679687,-0.5305459 1.1679687,-1.1679688 C 6.4179687,2.2785927 5.8874229,1.75 5.25,1.75 Z"
+     id="Oval 11" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#3d4f6e;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="m 5.25,9.9160156 c -0.6374229,0 -1.1660156,0.5305454 -1.1660156,1.1679684 0,0.637423 0.5285927,1.166016 1.1660156,1.166016 0.6374229,0 1.1679688,-0.528593 1.1679687,-1.166016 0,-0.637423 -0.5305458,-1.1679684 -1.1679687,-1.1679684 z"
+     id="Oval 12" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#3d4f6e;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 8.75,5.8339844 C 8.1125771,5.8339844 7.5839844,6.3625771 7.5839844,7 7.5839844,7.6374229 8.1125771,8.1660156 8.75,8.1660156 9.3874229,8.1660156 9.9160156,7.6374229 9.9160156,7 9.9160156,6.3625771 9.3874229,5.8339844 8.75,5.8339844 Z"
+     id="Oval 13" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#3d4f6e;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="m 8.75,1.75 c -0.6374229,0 -1.1660156,0.5285927 -1.1660156,1.1660156 0,0.6374229 0.5285927,1.1679688 1.1660156,1.1679688 0.6374229,0 1.1660156,-0.5305459 1.1660156,-1.1679688 C 9.9160156,2.2785927 9.3874229,1.75 8.75,1.75 Z"
+     id="Oval 14" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#3d4f6e;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="m 8.75,9.9160156 c -0.6374229,0 -1.1660156,0.5305454 -1.1660156,1.1679684 0,0.637423 0.5285927,1.166016 1.1660156,1.166016 0.6374229,0 1.1660156,-0.528593 1.1660156,-1.166016 0,-0.637423 -0.5285927,-1.1679684 -1.1660156,-1.1679684 z"
+     id="Oval 15" />
+</svg>

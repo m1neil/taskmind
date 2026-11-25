@@ -1,0 +1,14 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\src",
+    "\\src\\app",
+    "\\src\\entities",
+    "\\src\\features",
+    "\\src\\features\\auth",
+    "\\src\\features\\auth\\registration",
+    "\\src\\features\\auth\\registration\\ui"
+  ],
+  "SelectedNode": "\\src\\features\\auth\\registration\\ui\\RegistForm.module.scss",
+  "PreviewInSolutionExplorer": false
+}

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 15 15"
+   width="15.000000"
+   height="15.000000"
+   fill="none"
+   customFrame="#000000"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="loader.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="51.533333"
+     inkscape:cx="7.5097025"
+     inkscape:cy="7.5"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <rect
+     id="loader"
+     width="15.000000"
+     height="15.000000"
+     x="0.000000"
+     y="0.000000" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 7.5,0.625 A 0.625,0.625 0 0 0 6.875,1.25 v 2.5 A 0.625,0.625 0 0 0 7.5,4.375 0.625,0.625 0 0 0 8.125,3.75 V 1.25 A 0.625,0.625 0 0 0 7.5,0.625 Z"
+     id="Vector 457" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 11.496094,2.6210938 9.6835938,4.4335937 a 0.625,0.625 0 0 0 0,0.8828125 0.625,0.625 0 0 0 0.8828122,0 l 1.8125,-1.8124999 a 0.625,0.625 0 0 0 0,-0.8828125 0.625,0.625 0 0 0 -0.882812,0 z"
+     id="Vector 458" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 11.25,6.875 A 0.625,0.625 0 0 0 10.625,7.5 0.625,0.625 0 0 0 11.25,8.125 h 2.5 A 0.625,0.625 0 0 0 14.375,7.5 0.625,0.625 0 0 0 13.75,6.875 Z"
+     id="Vector 459" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="m 9.6835938,9.6835938 a 0.625,0.625 0 0 0 0,0.8828122 l 1.8125002,1.8125 a 0.625,0.625 0 0 0 0.882812,0 0.625,0.625 0 0 0 0,-0.882812 l -1.8125,-1.8125002 a 0.625,0.625 0 0 0 -0.8828122,0 z"
+     id="Vector 460" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 7.5,10.625 A 0.625,0.625 0 0 0 6.875,11.25 v 2.5 A 0.625,0.625 0 0 0 7.5,14.375 0.625,0.625 0 0 0 8.125,13.75 v -2.5 A 0.625,0.625 0 0 0 7.5,10.625 Z"
+     id="Vector 461" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 4.4335937,9.6835938 2.6210938,11.496094 a 0.625,0.625 0 0 0 0,0.882812 0.625,0.625 0 0 0 0.8828125,0 l 1.8124999,-1.8125 a 0.625,0.625 0 0 0 0,-0.8828122 0.625,0.625 0 0 0 -0.8828125,0 z"
+     id="Vector 462" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 1.25,6.875 A 0.625,0.625 0 0 0 0.625,7.5 0.625,0.625 0 0 0 1.25,8.125 h 2.5 A 0.625,0.625 0 0 0 4.375,7.5 0.625,0.625 0 0 0 3.75,6.875 Z"
+     id="Vector 463" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="m 2.6210938,2.6210938 a 0.625,0.625 0 0 0 0,0.8828125 l 1.8124999,1.8124999 a 0.625,0.625 0 0 0 0.8828125,0 0.625,0.625 0 0 0 0,-0.8828125 L 3.5039063,2.6210938 a 0.625,0.625 0 0 0 -0.8828125,0 z"
+     id="Vector 464" />
+</svg>

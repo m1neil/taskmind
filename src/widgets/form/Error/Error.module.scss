@@ -1,0 +1,17 @@
+@use "@/shared/styles/includes/startingImport.scss" as *;
+
+.error {
+	color: var(--text-red-color);
+	font-size: 12px;
+	line-height: 1.4;
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	&::before {
+		width: 14px;
+		aspect-ratio: 1;
+		font-size: 12px;
+		color: var(--red-color);
+		translate: 0 1.5px;
+	}
+}

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 14 14"
+   width="14.000000"
+   height="14.000000"
+   fill="none"
+   customFrame="#000000"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="search.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="55.214286"
+     inkscape:cx="7.0090556"
+     inkscape:cy="7"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <rect
+     id="search"
+     width="14.000000"
+     height="14.000000"
+     x="0.000000"
+     y="0.000000" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#3d4f6e;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="m 9.71875,9.1347656 a 0.58333349,0.58333349 0 0 0 -0.4121094,0.171875 0.58333349,0.58333349 0 0 0 0,0.8242184 l 2.5312504,2.53125 a 0.58333349,0.58333349 0 0 0 0.824218,0 0.58333349,0.58333349 0 0 0 0,-0.824218 L 10.130859,9.3066406 A 0.58333349,0.58333349 0 0 0 9.71875,9.1347656 Z"
+     id="Vector 63" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#3d4f6e;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="m 6.4160156,1.1660156 c -2.8925855,0 -5.25,2.3574145 -5.25,5.25 0,2.8925856 2.3574145,5.2500004 5.25,5.2500004 2.8925856,0 5.2500004,-2.3574148 5.2500004,-5.2500004 0,-2.8925855 -2.3574148,-5.25 -5.2500004,-5.25 z m 0,1.1679688 C 8.6780875,2.3339844 10.5,4.1539437 10.5,6.4160156 10.5,8.6780875 8.6780875,10.5 6.4160156,10.5 4.1539437,10.5 2.3339844,8.6780875 2.3339844,6.4160156 c 0,-2.2620719 1.8199593,-4.0820312 4.0820312,-4.0820312 z"
+     id="Oval 7" />
+</svg>

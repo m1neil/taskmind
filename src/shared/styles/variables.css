@@ -1,0 +1,27 @@
+:root {
+	/* Шрифт за замовчуванням */
+	--font-family: "Inter", sans-serif;
+
+	/* Розмір шрифту за замовченням (де 17 - розмір шрифту за замовчуванням з макету)  */
+	--font-size: 15px;
+	/* Основні кольори */
+	--main-color: #8b95a8;
+	--accent-color: #6c4dff;
+	--accent-color-hover: #5439c9;
+
+	--white-color: #ffffff;
+	--red-color: #ff3b3b;
+	--green-color: #1db87a;
+
+	--text-color: #ffffff;
+	--text-red-color: #ff8a8a;
+	--text-gray-color: #c2cad8;
+
+	--bg-color: #0b1020;
+	--dark-bg-color: #0e1525;
+	--purple-gradient: radial-gradient(
+		78% 78% at 18% 12%,
+		rgba(108, 77, 255, 0.35) 0%,
+		rgba(108, 77, 255, 0) 72%
+	);
+}

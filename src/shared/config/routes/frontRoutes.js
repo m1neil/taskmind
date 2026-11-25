@@ -77,7 +77,7 @@ const frontRoutes = {
 			},
 			RegistrationPage: {
 				path: 'registration',
-				navigationPath: 'auth/registration',
+				navigationPath: '/auth/registration',
 				meta: {
 					title: 'Registration page',
 					isInMenu: false,

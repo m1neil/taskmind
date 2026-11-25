@@ -1,0 +1,18 @@
+.form {
+	> * {
+		margin-bottom: 16px;
+	}
+	> *:last-child {
+		margin-bottom: 0;
+	}
+	&-fields {
+		> div {
+			&:not(:last-child) {
+				margin-bottom: 16px;
+			}
+		}
+		&:not(:last-child) {
+			margin-bottom: 24px;
+		}
+	}
+}

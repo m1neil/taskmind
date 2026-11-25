@@ -6,6 +6,7 @@ const apiRoutes = {
 		refresh: 'auth/refresh',
 		profile: 'auth/profile',
 		forgotPass: 'auth/forgot-password',
+		verifyEmail: 'auth/verify-email',
 	},
 	user: {
 		profile: 'user/profile',

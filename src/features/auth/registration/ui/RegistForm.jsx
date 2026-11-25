@@ -1,94 +1,111 @@
-import {useNavigate} from 'react-router'
+import { FormProvider } from 'react-hook-form'
 import useRegistration from '../model/useRegistration'
-import {useRegistrationMutation} from '../api/registApi'
-import {useDispatch} from 'react-redux'
-import {setCredentials} from '@/entities/session'
+import { useRegistrationMutation } from '../api/registApi'
+import Input from '@/widgets/form/Input'
+import Checkbox from '@/widgets/form/Checkbox'
+import Button from '@/widgets/form/Button'
+import BottomFooter from '@/widgets/form/BottomFooter'
+import frontRoutes from '@/shared/config/routes/frontRoutes'
+import { MIN_LENGTH_PASSWORD } from '../model/validation'
+import FormBlock from '@/widgets/form/FormBlock'
+import Form from '@/widgets/form/Form/'
+import { useNavigate } from 'react-router'
 
 const RegistrationForm = () => {
-  const navigate = useNavigate()
-  const {errors, handleSubmit, register} = useRegistration()
-  const dispatch = useDispatch()
-  const [registrationMutation, {isLoading, error}] = useRegistrationMutation()
+	const form = useRegistration()
+	const {
+		fields: { errors },
+		handleSubmit,
+		register,
+	} = form
+	const [
+		registrationMutation,
+		{ isLoading: isRegistration, isError: isErrorRegistration },
+	] = useRegistrationMutation()
+	const navigate = useNavigate()
 
-  const submit = async userData => {
-    const result = await registrationMutation(userData).unwrap()
-    dispatch(setCredentials(result))
-    return result
-  }
+	const submit = async userData => {
+		const { name, email, password, confirmPassword, privacyPolicy } = userData
 
-  return (
-    <div>
-      <div>GET STARTED</div>
-      <h2>Create your account</h2>
-      <p>
-        Start organizing your work in TaskFlow. It takes less than a minute.
-      </p>
-      <form
-        onSubmit={handleSubmit(submit)}
-        action="#"
-        className="form"
-      >
-        <div className="form-line">
-          <label
-            htmlFor="#"
-            className="form-label"
-          ></label>
-          <div className="form-input">
-            <input
-              type="text"
-              placeholder=""
-            />
-          </div>
-        </div>
-        <div className="form-line">
-          <label
-            htmlFor="#"
-            className="form-label"
-          ></label>
-          <div className="form-input">
-            <input
-              type="text"
-              placeholder=""
-            />
-          </div>
-        </div>
-        <div className="form-line">
-          <label
-            htmlFor="#"
-            className="form-label"
-          ></label>
-          <div className="form-input">
-            <input
-              type="text"
-              placeholder=""
-            />
-          </div>
-        </div>
-        <div className="form-line">
-          <label
-            htmlFor="#"
-            className="form-label"
-          ></label>
-          <div className="form-input">
-            <input
-              type="text"
-              placeholder=""
-            />
-          </div>
-        </div>
-        <label className="form-checkbox">
-          <input
-            type="checkbox"
-            name="privacy-policy"
-          />
-        </label>
-        <button
-          type="submit"
-          className="form-button"
-        ></button>
-      </form>
-    </div>
-  )
+		const result = await registrationMutation({
+			fullName: name,
+			email,
+			password,
+			passwordConfirmation: confirmPassword,
+			termsAccepted: privacyPolicy,
+		}).unwrap()
+
+		if (result?.userId) {
+			navigate(frontRoutes.pages.authLayout.LoginPage.navigationPath)
+		}
+
+		return result
+	}
+
+	return (
+		<FormProvider {...form}>
+			<FormBlock
+				suptitle="GET STARTED"
+				title="Create your account"
+				text="Start organizing your work in TaskFlow. It takes less than a minute."
+			>
+				<Form
+					onSubmit={handleSubmit(submit)}
+					footer={
+						<BottomFooter
+							textDivider="or sign up with"
+							link={{
+								accompanyingText: 'Already have an account?',
+								linkText: 'Log In',
+								href: frontRoutes.pages.authLayout.LoginPage.navigationPath,
+							}}
+						/>
+					}
+				>
+					<Input
+						label="Full name"
+						icon="--icon-user"
+						error={errors.name?.message}
+						{...register('name')}
+					/>
+					<Input
+						label="Email"
+						icon="--icon-email"
+						type="email"
+						error={errors.email?.message}
+						{...register('email')}
+					/>
+					<Input
+						label="Password"
+						icon="--icon-lock"
+						type="password"
+						hint={`Use at least ${MIN_LENGTH_PASSWORD} characters`}
+						error={errors.password?.message}
+						{...register('password')}
+					/>
+					<Input
+						label="Confirm Password"
+						icon="--icon-lock"
+						type="password"
+						error={errors.confirmPassword?.message}
+						{...register('confirmPassword')}
+					/>
+					<Checkbox
+						label="I agree to the Terms of Service and Privacy Policy"
+						error={errors.privacyPolicy?.message}
+						{...register('privacyPolicy')}
+					/>
+					<Button
+						fullWidth
+						disabled={!!Object.entries(errors).length || isRegistration}
+						size="big"
+						type="submit"
+						text="Create Account"
+					/>
+				</Form>
+			</FormBlock>
+		</FormProvider>
+	)
 }
 
 export default RegistrationForm

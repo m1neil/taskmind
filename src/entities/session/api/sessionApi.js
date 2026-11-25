@@ -5,9 +5,10 @@ import apiRoutes from '@/shared/config/routes/apiRoutes'
 export const sessionApi = baseApi.injectEndpoints({
 	endpoints: build => ({
 		refresh: build.mutation({
-			query: () => ({
+			query: refreshToken => ({
 				url: apiRoutes.auth.refresh,
 				method: 'POST',
+				body: { refreshToken },
 			}),
 			extraOptions: { skipAuth: true },
 		}),

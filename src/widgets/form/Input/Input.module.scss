@@ -1,0 +1,89 @@
+@use "@/shared/styles/includes/startingImport.scss" as *;
+
+.input {
+}
+.input-label {
+	margin-block-end: toRem(6);
+	font-size: toRem(12);
+	font-weight: 500;
+	line-height: 1.4;
+}
+.input-field {
+	position: relative;
+	height: toRem(48);
+	background-color: rgba(14, 21, 37, 1);
+	border: toRem(1) solid rgba(255, 255, 255, 0.12);
+	border-radius: toRem(10);
+	transition: border-color 0.3s;
+	&:has(input:focus) {
+		border-color: var(--accent-color);
+	}
+	&:not(:last-child) {
+		margin-block-end: toRem(6);
+	}
+	&::before {
+		position: absolute;
+		width: toRem(16);
+		aspect-ratio: 1;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		font-size: toRem(16);
+		inset-block-start: 50%;
+		inset-inline-start: toRem(14);
+		transform: translateY(-50%);
+	}
+	input {
+		height: 100%;
+		outline: none;
+		border-radius: toRem(10);
+		padding-inline: toRem(40) toRem(14);
+		background-color: rgba(14, 21, 37, 1);
+		font-size: toRem(14);
+		&[data-password] {
+			padding-inline: 40px;
+		}
+	}
+}
+.input-hint {
+	color: #5a6478;
+	font-size: toRem(12);
+	font-weight: 600;
+	line-height: 1.4;
+}
+.input-switcher {
+	width: 16px;
+	aspect-ratio: 1;
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-end: 9px;
+	translate: 0 -50%;
+	font-size: 16px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	span {
+		position: absolute;
+		inset-block-start: 50%;
+		inset-inline-start: 50%;
+		translate: -50% -50%;
+		will-change: scale;
+		transition:
+			opacity 0.3s,
+			scale 0.3s;
+		&:nth-child(2) {
+			opacity: 0;
+			scale: 0;
+		}
+	}
+	&[data-show="show"] span {
+		&:first-child {
+			opacity: 0;
+			scale: 0;
+		}
+		&:nth-child(2) {
+			opacity: 1;
+			scale: 1;
+		}
+	}
+}

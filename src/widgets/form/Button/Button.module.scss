@@ -1,0 +1,63 @@
+@use "@/shared/styles/includes/startingImport.scss" as *;
+
+.button {
+	border-radius: toRem(10);
+	background-color: var(--accent-color);
+	min-height: toRem(48);
+	padding: toRem(10) toRem(14);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition:
+		background-color 0.3s,
+		border-color 0.3s,
+		color 0.3s;
+	color: var(--text-color);
+	font-size: toRem(14);
+	font-weight: 600;
+	line-height: 1.4;
+	padding-inline: toRem(16);
+	min-height: toRem(44);
+	&:disabled {
+		background-color: #6c4dff40;
+		cursor: not-allowed;
+	}
+	&--border {
+		color: var(--text-gray-color);
+		background-color: var(--dark-bg-color);
+		border: toRem(1) solid rgba(255, 255, 255, 0.12);
+	}
+	&[class*="--icon-"] {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		column-gap: toRem(8);
+		&::before {
+			flex-shrink: 0;
+			width: toRem(16);
+			aspect-ratio: 1;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			font-size: toRem(16);
+		}
+	}
+	&--long {
+		width: 100%;
+	}
+	&--big {
+		min-height: toRem(48);
+	}
+	html:not([data-fls-touch]) & {
+		@media (any-hover: hover), (pointer: fine) {
+			&:hover:not(:disabled) {
+				background-color: var(--accent-color-hover);
+			}
+			&--border:hover {
+				border-color: var(--accent-color);
+				background-color: var(--accent-color);
+				color: var(--white-color);
+			}
+		}
+	}
+}

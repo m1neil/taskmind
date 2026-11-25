@@ -1,18 +1,26 @@
-import { useDispatch } from 'react-redux'
-import { useLoginMutation } from '../api/loginApi'
-import { setCredentials } from '@/entities/session'
+import { Controller, useForm } from 'react-hook-form'
+import { yupResolver } from '@hookform/resolvers/yup'
+import loginScheme, { initValuesLoginScheme } from './validation'
+import { useMemo } from 'react'
 
 const useLogin = () => {
-	const dispatch = useDispatch()
-	const [loginMutation, { isLoading, error }] = useLoginMutation()
+	const form = useForm({
+		mode: 'onSubmit',
+		defaultValues: initValuesLoginScheme,
+		resolver: yupResolver(loginScheme),
+	})
 
-	const login = async credentials => {
-		const result = await loginMutation(credentials).unwrap()
-		dispatch(setCredentials(result))
-		return result
-	}
+	const fields = useMemo(
+		() => ({
+			Controller,
+			errors: form.formState.errors,
+		}),
+		[form.formState.errors],
+	)
 
-	return { login, isLoading, error }
+	return { ...form, fields }
 }
 
 export default useLogin
+
+// --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

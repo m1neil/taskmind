@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 13 13"
+   width="13.000000"
+   height="13.000000"
+   fill="none"
+   customFrame="#000000"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="plus.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="59.461538"
+     inkscape:cx="6.5084088"
+     inkscape:cy="6.5"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <rect
+     id="plus"
+     width="13.000000"
+     height="13.000000"
+     x="0.000000"
+     y="0.000000" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 2.7089844,5.9589844 A 0.54166651,0.54166651 0 0 0 2.1660156,6.5 0.54166651,0.54166651 0 0 0 2.7089844,7.0410156 H 10.291016 A 0.54166651,0.54166651 0 0 0 10.833984,6.5 0.54166651,0.54166651 0 0 0 10.291016,5.9589844 Z"
+     id="Vector 36" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#ffffff;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 6.5,2.1660156 A 0.54166651,0.54166651 0 0 0 5.9589844,2.7089844 V 10.291016 A 0.54166651,0.54166651 0 0 0 6.5,10.833984 0.54166651,0.54166651 0 0 0 7.0410156,10.291016 V 2.7089844 A 0.54166651,0.54166651 0 0 0 6.5,2.1660156 Z"
+     id="Vector 37" />
+</svg>

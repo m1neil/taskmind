@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 15 15"
+   width="15.000000"
+   height="15.000000"
+   fill="none"
+   customFrame="#000000"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="plug.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="51.533333"
+     inkscape:cx="7.5097025"
+     inkscape:cy="7.5"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <rect
+     id="plug"
+     width="15.000000"
+     height="15.000000"
+     x="0.000000"
+     y="0.000000" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#8b95a8;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 7.5,10 A 0.625,0.625 0 0 0 6.875,10.625 V 13.75 A 0.625,0.625 0 0 0 7.5,14.375 0.625,0.625 0 0 0 8.125,13.75 V 10.625 A 0.625,0.625 0 0 0 7.5,10 Z"
+     id="Vector 318" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#8b95a8;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 9.375,0.625 A 0.625,0.625 0 0 0 8.75,1.25 V 5 A 0.625,0.625 0 0 0 9.375,5.625 0.625,0.625 0 0 0 10,5 V 1.25 A 0.625,0.625 0 0 0 9.375,0.625 Z"
+     id="Vector 319" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#8b95a8;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 4.375,4.375 C 4.1556069,4.375 3.9399895,4.4332864 3.75,4.5429687 3.5600238,4.6526635 3.4026635,4.8100238 3.2929688,5 3.1832864,5.1899895 3.125,5.4056069 3.125,5.625 v 2.5 c 0,0.5485231 0.1437127,1.0874702 0.4179688,1.5625 C 3.817237,10.162551 4.2125674,10.557731 4.6875,10.832031 5.1625343,11.106265 5.7014959,11.25 6.25,11.25 h 2.5 c 0.5485041,0 1.0874657,-0.143735 1.5625,-0.417969 C 10.787365,10.557735 11.182701,10.162485 11.457031,9.6875 11.731265,9.2124657 11.875,8.6735041 11.875,8.125 v -2.5 C 11.875,5.4055309 11.816525,5.1898357 11.707031,5 11.597341,4.8101703 11.439955,4.6526628 11.25,4.5429687 11.059966,4.4332494 10.844393,4.375 10.625,4.375 Z m 0,1.25 h 6.25 v 2.5 c 0,0.3291759 -0.08739,0.6524343 -0.251953,0.9375 C 10.208377,9.3476154 9.9726355,9.5833436 9.6875,9.7480469 9.4024343,9.9126131 9.0791759,10 8.75,10 H 6.25 C 5.9208241,10 5.5975657,9.9126131 5.3125,9.7480469 5.0273326,9.5833468 4.7915249,9.3475492 4.6269531,9.0625 4.4623692,8.7774298 4.375,8.4541569 4.375,8.125 Z"
+     id="Vector 320" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#8b95a8;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 5.625,0.625 A 0.625,0.625 0 0 0 5,1.25 V 5 A 0.625,0.625 0 0 0 5.625,5.625 0.625,0.625 0 0 0 6.25,5 V 1.25 A 0.625,0.625 0 0 0 5.625,0.625 Z"
+     id="Vector 321" />
+</svg>

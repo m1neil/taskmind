@@ -1,0 +1,75 @@
+@use "@/shared/styles/includes/startingImport.scss" as *;
+
+.checkbox {
+	position: relative;
+	display: inline-flex;
+	column-gap: toRem(10);
+	align-items: center;
+	cursor: pointer;
+	line-height: 1.3;
+	&:not(:last-child) {
+		margin-bottom: 6px;
+	}
+	&::before {
+		flex-shrink: 0;
+		align-self: flex-start;
+		width: toRem(16);
+		aspect-ratio: 1;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		border-radius: toRem(4);
+		font-size: toRem(11);
+		border: 1px solid rgba(255, 255, 255, 0.129);
+		background-color: rgba(11, 16, 32, 1);
+		color: transparent;
+		line-height: 0.9;
+		transition:
+			background-color 0.3s,
+			border-color 0.3s;
+	}
+	span {
+		text-decoration: none;
+		text-decoration-color: transparent;
+		transition:
+			text-decoration-color 0.3s,
+			color 0.3s;
+		color: #8b95a8;
+	}
+
+	html:not([data-fls-touch]) & {
+		@media (any-hover: hover), (pointer: fine) {
+			&:hover:not(:has(input:checked)) {
+				&::before {
+					background-color: var(--accent-color-hover);
+				}
+			}
+		}
+	}
+
+	&:has(input:checked) {
+		span {
+			color: var(--main-color);
+			text-decoration-color: var(--main-color);
+			text-decoration: line-through;
+		}
+		&.not-line-through span {
+			text-decoration-color: transparent;
+			text-decoration: none;
+		}
+		&::before {
+			background-color: var(--accent-color);
+			border-color: var(--accent-color);
+			text-decoration: none;
+			color: var(--white-color);
+		}
+	}
+
+	input {
+		position: absolute;
+		opacity: 0;
+		top: 0;
+		left: 0;
+		visibility: hidden;
+	}
+}

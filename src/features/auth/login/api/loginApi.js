@@ -11,7 +11,14 @@ export const loginApi = baseApi.injectEndpoints({
 			}),
 			extraOptions: { skipAuth: true },
 		}),
+		verification: build.mutation({
+			query: token => ({
+				url: apiRoutes.auth.verifyEmail,
+				method: 'POST',
+				body: token,
+			}),
+		}),
 	}),
 })
 
-export const { useLoginMutation } = loginApi
+export const { useLoginMutation, useVerificationMutation } = loginApi

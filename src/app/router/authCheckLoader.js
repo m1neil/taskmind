@@ -1,47 +1,54 @@
 import { redirect } from 'react-router'
 import store from '@/app/store/index.js'
-import { sessionApi, setCredentials } from '@/entities/session'
+import { profileApi } from '@/entities/profile/api/profileApi'
+import {
+	logout,
+	sessionApi,
+	setAccessToken,
+	setCredentials,
+} from '@/entities/session'
 import frontRoutes from '@/shared/config/routes/frontRoutes.js'
 
-export const authCheckLoader =
-	({ refreshMutex }) =>
-	async route => {
-		// Визначаємо meta для поточного маршруту
-		const meta = route?.meta
-		// Базова структура даних, що повертається
-		let user = store.getState()?.auth?.user
-		const loaderData = {
-			user,
-			isAuthenticated: !!user,
-		}
-		// Перевірка прав доступу до сторінки
-		if (meta?.requireAuth) {
-			// Перевіряємо, чи не виконується вже оновлення токену
-			if (refreshMutex.isLocked()) {
-				await refreshMutex.waitForUnlock()
-				user = store.getState()?.auth?.user
-				loaderData.user = user
-				loaderData.isAuthenticated = !!user
-			}
-			if (!user) {
-				const release = await refreshMutex.acquire()
-				try {
-					const res = await store.dispatch(
-						sessionApi.endpoints.refresh.initiate(),
-					)
-					if (res?.data?.user && res?.data?.accessToken) {
-						store.dispatch(setCredentials(res.data))
-					}
-					user = res?.data?.user
-					loaderData.user = user
-					loaderData.isAuthenticated = !!user
-				} finally {
-					release()
-				}
-				if (!user) {
-					throw redirect(frontRoutes.pages.authLayout.LoginPage.navigationPath)
-				}
-			}
-		}
-		return loaderData
+let pendingRestore
+
+async function restoreSession(refreshToken) {
+	try {
+		const tokens = await store
+			.dispatch(
+				sessionApi.endpoints.refresh.initiate(refreshToken, { track: false }),
+			)
+			.unwrap()
+		sessionStorage.setItem('refreshToken', tokens.refreshToken)
+		store.dispatch(setAccessToken(tokens.accessToken))
+
+		const user = await store
+			.dispatch(
+				profileApi.endpoints.getProfile.initiate(undefined, {
+					subscribe: false,
+					forceRefetch: true,
+				}),
+			)
+			.unwrap()
+		store.dispatch(setCredentials({ accessToken: tokens.accessToken, user }))
+	} catch (error) {
+		if (error.status !== 401) throw error
+		sessionStorage.removeItem('refreshToken')
+		store.dispatch(logout())
 	}
+}
+
+export async function authCheckLoader(route) {
+	const refreshToken = sessionStorage.getItem('refreshToken')
+	if (!store.getState().auth.user && refreshToken) {
+		pendingRestore ??= restoreSession(refreshToken).finally(() => {
+			pendingRestore = undefined
+		})
+		await pendingRestore
+	}
+
+	const { user } = store.getState().auth
+	if (route.meta?.requireAuth && !user) {
+		throw redirect(frontRoutes.pages.authLayout.LoginPage.navigationPath)
+	}
+	return { user, isAuthenticated: !!user }
+}

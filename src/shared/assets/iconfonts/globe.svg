@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   viewBox="0 0 14 14"
+   width="14.000000"
+   height="14.000000"
+   fill="none"
+   customFrame="#000000"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="globe.svg"
+   inkscape:version="1.4.4 (dcaf3e7, 2026-05-05)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#505050"
+     bordercolor="#eeeeee"
+     borderopacity="1"
+     inkscape:showpageshadow="0"
+     inkscape:pageopacity="0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#505050"
+     inkscape:zoom="55.214286"
+     inkscape:cx="7.0090556"
+     inkscape:cy="7"
+     inkscape:window-width="1920"
+     inkscape:window-height="991"
+     inkscape:window-x="-9"
+     inkscape:window-y="-9"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <rect
+     id="globe"
+     width="14.000000"
+     height="14.000000"
+     x="0.000000"
+     y="0.000000" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#5a6478;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 7,0.58398437 C 3.4630823,0.58398437 0.58398437,3.4630823 0.58398437,7 c 0,3.536918 2.87909793,6.416016 6.41601563,6.416016 3.536918,0 6.416016,-2.879098 6.416016,-6.416016 C 13.416016,3.4630823 10.536918,0.58398437 7,0.58398437 Z M 7,1.75 c 2.906404,0 5.25,2.343596 5.25,5.25 0,2.906404 -2.343596,5.25 -5.25,5.25 C 4.093596,12.25 1.75,9.906404 1.75,7 1.75,4.093596 4.093596,1.75 7,1.75 Z"
+     id="Oval 90" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#5a6478;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 7,0.58398437 A 0.58339183,0.58339183 0 0 0 6.578125,0.76367187 C 5.5179087,1.8768867 4.7588411,3.242364 4.3730469,4.7304687 c -0.3858055,1.4880962 -0.385805,3.0509576 0,4.5390626 0.3857951,1.4880647 1.1448807,2.8535057 2.2050781,3.9667967 a 0.58339183,0.58339183 0 0 0 0.84375,0 c 1.0601861,-1.11329 1.8192832,-2.478721 2.2050781,-3.9667967 0.3858059,-1.4880962 0.3858059,-3.0509664 0,-4.5390626 C 9.2411589,3.242364 8.4820799,1.876886 7.421875,0.76367187 A 0.58339183,0.58339183 0 0 0 7,0.58398437 Z M 7,2.1425781 c 0.6795682,0.8577015 1.2221105,1.8165038 1.4980469,2.8808594 0.3360345,1.2961238 0.3360345,2.6570012 0,3.953125 C 8.222111,10.040893 7.6795786,10.999664 7,11.857422 6.3204166,10.999665 5.7778888,10.040885 5.5019531,8.9765625 c -0.336035,-1.2961351 -0.3360345,-2.6570012 0,-3.953125 C 5.7778895,3.9590819 6.3204272,3.0002789 7,2.1425781 Z"
+     id="Vector 332" />
+  <path
+     style="baseline-shift:baseline;display:inline;overflow:visible;vector-effect:none;fill:#5a6478;stroke-linecap:round;stroke-linejoin:round;enable-background:accumulate;stop-color:#000000;stop-opacity:1;opacity:1"
+     d="M 1.1660156,6.4160156 A 0.58333349,0.58333349 0 0 0 0.58398437,7 0.58333349,0.58333349 0 0 0 1.1660156,7.5839844 H 12.833984 A 0.58333349,0.58333349 0 0 0 13.417969,7 0.58333349,0.58333349 0 0 0 12.833984,6.4160156 Z"
+     id="Vector 333" />
+</svg>

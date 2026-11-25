@@ -1,0 +1,172 @@
+$startPath: "@/app/fonts/";
+
+@font-face {
+	font-family: "icomoon";
+	src:
+		url($startPath + "icomoon.ttf?5kkvvw") format("truetype"),
+		url($startPath + "icomoon.woff?5kkvvw") format("woff"),
+		url($startPath + "icomoon.svg?5kkvvw#icomoon") format("svg");
+	font-weight: normal;
+	font-style: normal;
+	font-display: block;
+}
+
+[class^="--icon-"]::before,
+[class*=" --icon-"]::before {
+	/* use !important to prevent issues with browser extensions that change fonts */
+	font-family: "icomoon" !important;
+	font-style: normal;
+	font-weight: normal;
+	font-variant: normal;
+	text-transform: none;
+	line-height: 1;
+
+	/* Better Font Rendering =========== */
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+.--icon-palette:before {
+	content: "\e900";
+}
+.--icon-pencil:before {
+	content: "\e901";
+}
+.--icon-plug:before {
+	content: "\e902";
+}
+.--icon-plus:before {
+	content: "\e903";
+}
+.--icon-rotate-cw:before {
+	content: "\e904";
+}
+.--icon-save:before {
+	content: "\e905";
+}
+.--icon-search:before {
+	content: "\e906";
+}
+.--icon-send:before {
+	content: "\e907";
+}
+.--icon-settings:before {
+	content: "\e908";
+}
+.--icon-shield:before {
+	content: "\e909";
+}
+.--icon-sparkles:before {
+	content: "\e90a";
+}
+.--icon-tag:before {
+	content: "\e90b";
+}
+.--icon-timer:before {
+	content: "\e90c";
+}
+.--icon-trash:before {
+	content: "\e90d";
+}
+.--icon-trending-up:before {
+	content: "\e90e";
+}
+.--icon-user:before {
+	content: "\e90f";
+}
+.--icon-zap:before {
+	content: "\e910";
+}
+.--icon-alert:before {
+	content: "\e911";
+}
+.--icon-alert-triangle:before {
+	content: "\e912";
+}
+.--icon-arrow:before {
+	content: "\e913";
+}
+.--icon-arrow-right:before {
+	content: "\e914";
+}
+.--icon-arrow-up-down:before {
+	content: "\e915";
+}
+.--icon-bar-chart-2:before {
+	content: "\e916";
+}
+.--icon-bell:before {
+	content: "\e917";
+}
+.--icon-brain:before {
+	content: "\e918";
+}
+.--icon-calendar:before {
+	content: "\e919";
+}
+.--icon-camera:before {
+	content: "\e91a";
+}
+.--icon-check:before {
+	content: "\e91b";
+}
+.--icon-check-square:before {
+	content: "\e91c";
+}
+.--icon-chrome:before {
+	content: "\e91d";
+}
+.--icon-clock:before {
+	content: "\e91e";
+}
+.--icon-crosshair:before {
+	content: "\e91f";
+}
+.--icon-download:before {
+	content: "\e920";
+}
+.--icon-email:before {
+	content: "\e921";
+}
+.--icon-eye:before {
+	content: "\e922";
+}
+.--icon-eye-close:before {
+	content: "\e923";
+}
+.--icon-filter:before {
+	content: "\e924";
+}
+.--icon-flag:before {
+	content: "\e925";
+}
+.--icon-git-branch:before {
+	content: "\e926";
+}
+.--icon-github:before {
+	content: "\e927";
+}
+.--icon-globe:before {
+	content: "\e928";
+}
+.--icon-grip-vertical:before {
+	content: "\e929";
+}
+.--icon-home:before {
+	content: "\e92a";
+}
+.--icon-layout-grid:before {
+	content: "\e92b";
+}
+.--icon-list:before {
+	content: "\e92c";
+}
+.--icon-list-checks:before {
+	content: "\e92d";
+}
+.--icon-loader:before {
+	content: "\e92e";
+}
+.--icon-lock:before {
+	content: "\e92f";
+}

@@ -1,6 +1,6 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 const baseQuery = fetchBaseQuery({
-	baseUrl: 'http://localhost:5062/api/',
+	baseUrl: 'http://localhost:5062/api/v1/',
 	credentials: 'include',
 	prepareHeaders: (headers, { getState, extra }) => {
 		// Якщо skipAuth не вказано або false — додаємо токен

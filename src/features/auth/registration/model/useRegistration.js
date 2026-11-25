@@ -1,17 +1,24 @@
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import registerScheme, { initValuesRegisterScheme } from './validation'
 import { yupResolver } from '@hookform/resolvers/yup'
+import { useMemo } from 'react'
 
 const useRegistration = () => {
 	const form = useForm({
-		mode: 'onChange',
+		mode: 'onSubmit',
 		defaultValues: initValuesRegisterScheme,
 		resolver: yupResolver(registerScheme),
 	})
 
-	console.log('form data', form)
+	const fields = useMemo(
+		() => ({
+			Controller,
+			errors: form.formState.errors,
+		}),
+		[form.formState.errors],
+	)
 
-	return { errors: form.formState.errors, ...form }
+	return { ...form, fields }
 }
 
 export default useRegistration
