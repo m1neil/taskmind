@@ -10,6 +10,8 @@
 .list li:hover,.list li[data-active=true] {background:#6c4dff26;}
 .list li[aria-selected=true] {color:#b9a9ff;}
 .list:not([hidden]) {transform-origin:top;animation:reveal .22s ease-out;}
+.list[data-side] {max-height:min(var(--menu-limit,190px),var(--available));}
+.list[data-side=above] {inset:auto 0 calc(100% + 5px);transform-origin:bottom;}
 @keyframes reveal {from{opacity:0;transform:translateY(-4px) scaleY(.96);}to{opacity:1;transform:none;}}
 @media(prefers-reduced-motion:reduce){.list:not([hidden]){animation:none;}}
 @media(prefers-reduced-motion:reduce){.select * {transition:none;}}

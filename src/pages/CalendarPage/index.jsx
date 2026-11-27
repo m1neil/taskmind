@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useGetEventsQuery, useGetTasksQuery } from '@/entities/task'
 import { dayKey, done } from '@/entities/task/model/dashboard'
 import TaskDialog from '@/widgets/Dashboard/TaskDialog'
+import Select from '@/widgets/form/Select'
 import EventDialog, { Modal } from './EventDialog'
 import { visibleDays, navigate, timedLayout, clock } from './model'
 import s from './CalendarPage.module.scss'
@@ -71,14 +72,16 @@ export default function CalendarPage() {
 	const add = (date,hour) => { select(date); setDialog({type:'event',date:dayKey(date),hour}) }
 	const close = () => setDialog(null)
 	const period = mode==='Month' ? format(selected,{month:'long',year:'numeric'}) : new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'}).formatRange(first,last)
+	const months = Array.from({length:12},(_,value)=>({value,label:format(new Date(selected.getFullYear(),value,1),{month:'long',year:'numeric'})}))
 	return <div className={s.page}>
 		<header className={s.bar}><h1>Calendar</h1><div className={s.modes}>{modes.map(m=><button key={m} aria-pressed={m===mode} onClick={()=>setMode(m)}>{m}</button>)}</div>
-			<div className={s.nav}><button aria-label="Previous period" onClick={()=>select(navigate(selected,mode,-1))}>‹</button><strong>{period}</strong>
+			<div className={s.nav}><button aria-label="Previous period" onClick={()=>select(navigate(selected,mode,-1))}>‹</button>{mode==='Month' ?
+				<Select label="Choose month" value={selected.getMonth()} options={months} onChange={m=>select(navigate(selected,'Month',m-selected.getMonth()))}/> : <strong>{period}</strong>}
 				<button aria-label="Next period" onClick={()=>select(navigate(selected,mode,1))}>›</button></div>
 			<button className={s.today} onClick={()=>select(new Date())}>Today</button><button className={s.primary} onClick={()=>add(selected)}>＋ Add Event</button>
 		</header>
 		{(events.isError || tasks.isError) && <p role="alert">Some calendar entries could not be loaded. <button onClick={()=>{if(events.isError) events.refetch(); if(tasks.isError) tasks.refetch()}}>Retry</button></p>}
-		{mode==='Month' ? <Month {...{days,selected,select,entries,open}} more={day=>setDialog({type:'day',day})}/> : <Timeline {...{days,entries,open,add}}/>}
+		{mode==='Month' ? <Month {...{days,selected,entries,open}} select={add} more={day=>setDialog({type:'day',day})}/> : <Timeline {...{days,entries,open,add}}/>}
 		{dialog?.type==='day' && <Modal title={fullDate(dialog.day)} onClose={close}><div className={s.agenda}>{(entries[dayKey(dialog.day)]??[]).map(e=><Chip key={entryKey(e)} entry={e} open={open}/>)}</div></Modal>}
 		{dialog?.type==='event' && <EventDialog event={dialog.entry} date={dialog.date} hour={dialog.hour} onClose={close}/>}
 		{dialog?.type==='task' && <TaskDialog task={tasks.data?.find(t=>t.id===dialog.entry.id)??dialog.entry} onClose={close}/>}

@@ -16,9 +16,10 @@ const EDGE = 8
 const config = {
 	date: { label: 'Deadline', icon: '--icon-calendar' },
 	duration: { label: 'Estimated duration', icon: '--icon-clock' },
+	time: { label: 'Time', icon: '--icon-clock' },
 }
 
-export default function SchedulePicker({ mode = 'date', value, onChange }) {
+export default function SchedulePicker({ mode = 'date', label = config[mode].label, value, onChange, clearable = true }) {
 	const root = useRef(null)
 	const trigger = useRef(null)
 	const popup = useRef(null)
@@ -29,12 +30,13 @@ export default function SchedulePicker({ mode = 'date', value, onChange }) {
 		width: WIDTH,
 	})
 	const [month, setMonth] = useState(new Date())
-	const { label, icon } = config[mode]
+	const { icon } = config[mode]
 	const now = new Date()
 	const date = mode === 'date' && value ? new Date(`${value}T00:00`) : now
 	const total = Number(value) || 0
-	const durationHours = Math.floor(total / 60)
-	const durationMinutes = total % 60
+	const timeMode = mode === 'time'
+	const selectedHour = timeMode ? Number(value.slice(0, 2)) : Math.floor(total / 60)
+	const selectedMinute = timeMode ? Number(value.slice(3, 5)) : total % 60
 	const display =
 		mode === 'date'
 			? value
@@ -44,9 +46,9 @@ export default function SchedulePicker({ mode = 'date', value, onChange }) {
 						year: 'numeric',
 					})
 				: label
-			: total
-					? `${durationHours ? `${durationHours}h ` : ''}${
-							durationMinutes || !durationHours ? `${durationMinutes}m` : ''
+			: timeMode ? value : total
+					? `${selectedHour ? `${selectedHour}h ` : ''}${
+							selectedMinute || !selectedHour ? `${selectedMinute}m` : ''
 						}`.trim()
 					: label
 	const place = useCallback(() => {
@@ -91,8 +93,8 @@ export default function SchedulePicker({ mode = 'date', value, onChange }) {
 		setOpen(false)
 		trigger.current?.focus()
 	}
-	function setDuration(h, m) {
-		onChange(Math.min(h * 60 + m, maxHours * 60) || '')
+	function setTime(h, m) {
+		onChange(timeMode ? `${pad(h)}:${pad(m)}` : Math.min(h * 60 + m, maxHours * 60) || '')
 	}
 	const first = new Date(month.getFullYear(), month.getMonth(), 1)
 	const offset = (first.getDay() + 6) % 7
@@ -207,30 +209,30 @@ export default function SchedulePicker({ mode = 'date', value, onChange }) {
 							</div>
 						</>
 					)}
-					{mode === 'duration' && (
+					{mode !== 'date' && (
 						<div className={s.time}>
 							<div>
 								<small>Hours</small>
 								<Select
 									label="Hours"
-									value={durationHours}
-									options={hoursOptions}
-									onChange={h => setDuration(h, durationMinutes)}
+									value={selectedHour}
+									options={timeMode ? hoursOptions.slice(0, 24) : hoursOptions}
+									onChange={h => setTime(h, selectedMinute)}
 								/>
 							</div>
 							<div>
 								<small>Minutes</small>
 								<Select
 									label="Minutes"
-									value={durationMinutes}
-									options={durationHours === maxHours ? minutes.slice(0, 1) : minutes}
-									onChange={m => setDuration(durationHours, m)}
+									value={selectedMinute}
+									options={selectedHour === maxHours ? minutes.slice(0, 1) : minutes}
+									onChange={m => setTime(selectedHour, m)}
 								/>
 							</div>
 						</div>
 					)}
 					<div className={s.actions}>
-						<button
+						{clearable && <button
 							className={s.clear}
 							type="button"
 							onClick={() => {
@@ -239,7 +241,7 @@ export default function SchedulePicker({ mode = 'date', value, onChange }) {
 							}}
 						>
 							Clear
-						</button>
+						</button>}
 						<button type="button" onClick={close}>
 							Done
 						</button>

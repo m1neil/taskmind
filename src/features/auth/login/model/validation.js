@@ -15,8 +15,8 @@ export const yupMessages = {
 }
 
 export const initValuesLoginScheme = {
-	email: '',
-	password: '',
+	email: 'admin@gmail.com',
+	password: 'admin123',
 	rememberMe: false,
 }
 
