@@ -1,0 +1,260 @@
+.board {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(220px, 1fr));
+	gap: 14px;
+	align-items: stretch;
+	min-width: 0;
+	overflow-x: auto;
+	padding-bottom: 4px;
+}
+.column {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	height: clamp(440px, calc(100vh - 290px), 760px);
+	background: #131a2b;
+	border: 1px solid #ffffff0d;
+	border-radius: 12px;
+	overflow: hidden;
+	transition:
+		border-color 0.2s,
+		background-color 0.2s;
+}
+.column[data-over] {
+	border-color: var(--column);
+	background: #162035;
+}
+.columnHead {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: none;
+	padding: 15px 16px;
+	border-top: 3px solid var(--column);
+	border-bottom: 1px solid #ffffff0a;
+	background: #151d30;
+}
+.columnHead b {
+	color: var(--text-color);
+	font-size: 13px;
+	font-weight: 600;
+}
+.dot {
+	width: 8px;
+	height: 8px;
+	flex: none;
+	border-radius: 50%;
+	background: var(--column);
+}
+.columnCount {
+	margin-left: auto;
+	min-width: 20px;
+	padding: 2px 7px;
+	border-radius: 9px;
+	background: #ffffff0a;
+	color: #97a1b5;
+	font-size: 11px;
+	text-align: center;
+}
+.cards {
+	display: grid;
+	align-content: start;
+	gap: 10px;
+	flex: 1;
+	min-height: 0;
+	padding: 12px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-gutter: stable;
+}
+.dragWrap {
+	min-width: 0;
+}
+.dragWrap[data-dragging] {
+	opacity: 0.35;
+}
+.card {
+	display: grid;
+	gap: 9px;
+	padding: 12px;
+	background: #182034;
+	border: 1px solid #ffffff0d;
+	border-radius: 10px;
+	min-width: 0;
+	transition:
+		border-color 0.3s,
+		background-color 0.3s;
+}
+.card:hover {
+	border-color: #ffffff22;
+	background: #1a2338;
+}
+.card[data-done] {
+	opacity: 0.62;
+}
+.cardTop {
+	display: flex;
+	align-items: flex-start;
+	gap: 7px;
+	min-width: 0;
+}
+.cardTop > div {
+	flex: none;
+	display: flex;
+}
+.cardTop > div label {
+	margin-bottom: 0;
+}
+.cardTop > div label span:empty {
+	display: none;
+}
+.grip {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 18px;
+	height: 20px;
+	padding: 0;
+	color: #5f6a82;
+	cursor: grab;
+	touch-action: none;
+	transition: color 0.2s;
+}
+.grip:hover {
+	color: #a5aec0;
+}
+.grip:active {
+	cursor: grabbing;
+}
+.title {
+	flex: 1;
+	min-width: 0;
+	text-align: left;
+	color: #e8ecf5;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.42;
+	overflow-wrap: anywhere;
+}
+button.title:hover {
+	color: #c9bcff;
+}
+.card[data-done] .title {
+	color: #7b869c;
+	text-decoration: line-through;
+	text-decoration-color: #6a7488;
+}
+.meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding-left: 25px;
+}
+.priority,
+.category {
+	padding: 3px 8px;
+	border-radius: 5px;
+	font-size: 10.5px;
+	white-space: nowrap;
+}
+.priority {
+	background: #1db87a18;
+	color: #48d49b;
+}
+.priority[data-priority='High'] {
+	background: #ff3b3b18;
+	color: #ff7979;
+}
+.priority[data-priority='Medium'] {
+	background: #ff982218;
+	color: #ffb25a;
+}
+.category {
+	max-width: 110px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	background: color-mix(in srgb, var(--cat, #6c4dff) 16%, transparent);
+	color: var(--cat, #b6a5ff);
+}
+.due {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin-left: auto;
+	color: #8b95a8;
+	font-size: 10.5px;
+	white-space: nowrap;
+}
+.due i {
+	font-size: 11px;
+}
+.due[data-overdue] {
+	color: #ff7979;
+}
+.progress {
+	display: grid;
+	gap: 5px;
+	padding-left: 25px;
+}
+.progress small {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+	color: #8b95a8;
+	font-size: 10.5px;
+}
+.progress small span:first-child {
+	color: #9d8bff;
+}
+.bar {
+	height: 4px;
+	border-radius: 999px;
+	background: #ffffff10;
+	overflow: hidden;
+}
+.bar span {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: linear-gradient(90deg, #7c5cff, var(--accent-color));
+	transition: width 0.3s;
+}
+.add {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	flex: none;
+	margin: 0 12px 12px;
+	padding: 10px;
+	border: 1px dashed #ffffff18;
+	border-radius: 9px;
+	color: #8b95a8;
+	font-size: 12.5px;
+	transition:
+		border-color 0.3s,
+		background-color 0.3s,
+		color 0.3s;
+}
+.add:hover {
+	border-color: #6c4dff88;
+	background: #6c4dff10;
+	color: #b6a5ff;
+}
+.overlay {
+	pointer-events: none;
+	cursor: grabbing;
+	transform: rotate(1.5deg);
+	box-shadow: 0 18px 40px #04060fcc;
+	border-radius: 10px;
+}
+.overlay .card {
+	border-color: #6c4dff66;
+}
+@media (max-width: 1250px) {
+	.board {
+		grid-template-columns: repeat(4, minmax(250px, 1fr));
+		padding-bottom: 10px;
+	}
+}

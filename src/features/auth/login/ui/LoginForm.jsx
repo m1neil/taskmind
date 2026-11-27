@@ -24,7 +24,8 @@ const LoginForm = () => {
 	const [loginMutation, { isLoading: isLogging }] = useLoginMutation()
 
 	const submit = async userData => {
-		const { accessToken, refreshToken, ...user } = await loginMutation(userData).unwrap()
+		const { accessToken, refreshToken, ...user } =
+			await loginMutation(userData).unwrap()
 		if (user?.userId) {
 			sessionStorage.setItem('refreshToken', refreshToken)
 			dispatch(setCredentials({ accessToken, user }))
@@ -69,7 +70,6 @@ const LoginForm = () => {
 					/>
 					<div className="form-line">
 						<Checkbox
-							checked
 							notLineThrough
 							label="Remember me"
 							error={errors.privacyPolicy?.message}

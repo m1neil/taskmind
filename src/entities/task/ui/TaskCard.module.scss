@@ -5,6 +5,8 @@
 .row:hover { background:#ffffff09; }
 .row[data-done] { background:#ffffff03; border-color:#ffffff08; }
 .row[data-done]:hover { background:#ffffff06; }
+.row[data-strike] .title span { text-decoration:line-through; text-decoration-color:#6a7488; color:#6a7488; }
+.row[data-strike] .badge { opacity:.55; }
 .title { flex:1; min-width:0; text-align:left; color:var(--text-color); font-size:13px; line-height:1.4; }
 .title span,.title small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .title small { color:var(--main-color); font-size:11px; }

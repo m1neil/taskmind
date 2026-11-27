@@ -1,3 +1,91 @@
-.tasks-page {
-
+.page {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+	min-height: 100vh;
+	min-width: 0;
+	padding: 28px clamp(16px, 2.2vw, 32px) 40px;
+}
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+}
+.head h1 {
+	color: white;
+	font-size: 28px;
+	line-height: 1.2;
+	margin-right: 6px;
+}
+.switch {
+	display: flex;
+	gap: 2px;
+	padding: 3px;
+	background: #0f1524;
+	border: 1px solid #ffffff0d;
+	border-radius: 10px;
+}
+.switch button {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 15px;
+	border-radius: 8px;
+	color: #8b95a8;
+	font-size: 13px;
+	transition:
+		background-color 0.3s,
+		color 0.3s;
+}
+.switch button:hover {
+	color: var(--text-color);
+}
+.switch button[aria-pressed='true'] {
+	background: var(--accent-color);
+	color: white;
+}
+.switch i {
+	font-size: 14px;
+}
+.actions {
+	margin-left: auto;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+.bell {
+	display: grid;
+	place-items: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 9px;
+	color: #8b95a8;
+	font-size: 18px;
+}
+.bell:disabled {
+	opacity: 0.85;
+}
+.error {
+	color: #ff7979;
+	font-size: 13px;
+}
+.state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 14px;
+	padding: 70px 20px;
+	border: 1px dashed #ffffff12;
+	border-radius: 12px;
+	color: var(--text-gray-color);
+	text-align: center;
+}
+@media (max-width: 700px) {
+	.head h1 {
+		width: 100%;
+	}
+	.actions {
+		margin-left: 0;
+	}
 }

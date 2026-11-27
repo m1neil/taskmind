@@ -97,6 +97,7 @@ const RegistrationForm = () => {
 					/>
 					<Button
 						fullWidth
+						notLineThrough
 						disabled={!!Object.entries(errors).length || isRegistration}
 						size="big"
 						type="submit"

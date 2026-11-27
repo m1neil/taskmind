@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useAddSubtaskMutation, useCreateTaskMutation, useDeleteSubtaskMutation, useDeleteTaskMutation, useGetCategoriesQuery, useUpdateSubtaskMutation, useUpdateTaskMutation } from '@/entities/task'
-import { dayKey, done, enumIndex, formatDate, priorities, statuses, taskBody } from '@/entities/task/model/dashboard'
+import { dayKey, done, enumIndex, formatDate, priorities, statusLabel, statuses, taskBody } from '@/entities/task/model/dashboard'
 import Button from '@/widgets/form/Button'
 import s from './dialog.module.scss'
 import TaskEditor from './TaskEditor'
@@ -23,7 +23,7 @@ function initialDraft(task) {
 
 const MOTION = 160
 
-export default function TaskDialog({ task, initialPrompt='', resume, onClose: unmount }) {
+export default function TaskDialog({ task, initialPrompt='', resume, initialStatus='Todo', onClose: unmount }) {
 	const dialog = useRef(null)
 	const outsideStart=useRef(false)
 	const [edit,setEdit] = useState(resume?.edit??!task)
@@ -83,8 +83,12 @@ export default function TaskDialog({ task, initialPrompt='', resume, onClose: un
 				dueAt:draft.date?new Date(`${draft.date}T${draft.time||'09:00'}`).toISOString():null,
 				estimatedTimeMinutes:draft.minutes===''?null:Number(draft.minutes),
 				tags:draft.tags.split(',').map(t=>t.trim()).filter(Boolean)}
-			if (!state.id) state.id=(await create({body}).unwrap()).id
-			else await update({id:state.id,body:{...body,status:task?enumIndex(task.status,statuses):0}}).unwrap()
+			if (!state.id) {
+				state.id=(await create({body}).unwrap()).id
+				const status=enumIndex(initialStatus,statuses)
+				if (status) await update({id:state.id,body:{...body,status}}).unwrap()
+			}
+			else await update({id:state.id,body:{...body,status:task?enumIndex(task.status,statuses):enumIndex(initialStatus,statuses)}}).unwrap()
 			for (const [key,old] of state.subtasks) if (!rows.some(t=>t.key===key)) {
 				await removeSub({id:old.id}).unwrap(); state.subtasks.delete(key)
 			}
@@ -118,7 +122,7 @@ export default function TaskDialog({ task, initialPrompt='', resume, onClose: un
 			const additions=rows.filter(row=>{const key=row.title.trim().toLowerCase();if(seen.has(key))return false;seen.add(key);return true})
 			field('subtasks',[...draft.subtasks,...additions.map(row=>({key:crypto.randomUUID(),title:row.title.trim(),isCompleted:false}))]);setAi(false)
 		}}/>:edit?<TaskEditor {...{task,draft,field,categories,categoryError,newTitle,setNewTitle,busy,onClose,save,error}} onCancel={()=>close(false)} onBreakdown={()=>setAi(true)}/>:<div className={s.body}>
-			<small>TASK TITLE</small><h2>{task.title}</h2><div className={s.chips}><span>{priorities[enumIndex(task.priority,priorities)]} Priority</span>{task.categoryName&&<span>{task.categoryName}</span>}<span>{['To Do','In Progress','Completed'][enumIndex(task.status,statuses)]}</span></div>
+			<small>TASK TITLE</small><h2>{task.title}</h2><div className={s.chips}><span>{priorities[enumIndex(task.priority,priorities)]} Priority</span>{task.categoryName&&<span>{task.categoryName}</span>}<span>{statusLabel(task)}</span></div>
 			<small>DESCRIPTION</small><p>{task.description||'No description.'}</p>
 			<div className={s.metrics}><div><small>DUE DATE</small>{formatDate(task.dueAt)}</div><div><small>DURATION</small>{task.estimatedTimeMinutes?`${task.estimatedTimeMinutes} min`:'No estimate'}</div><div><small>PROGRESS</small>{progress}%</div></div>
 			<section className={s.checklist}><h3>Subtasks · {task.subtasks.filter(t=>t.isCompleted).length}/{task.subtasks.length}</h3>
