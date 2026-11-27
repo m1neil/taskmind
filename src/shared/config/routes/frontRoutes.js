@@ -25,7 +25,7 @@ const frontRoutes = {
 				meta: {
 					title: 'Calendar page',
 					isInMenu: true,
-					requireAuth: false,
+					requireAuth: true,
 				},
 			},
 			PlannerPage: {

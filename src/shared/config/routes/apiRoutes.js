@@ -22,8 +22,8 @@ const apiRoutes = {
 	events: {
 		getAll: 'events',
 		createEvent: 'events',
-		updateEvent: 'events',
-		removeEvent: 'events/{id}',
+		updateEvent: id => `events/${id}`,
+		removeEvent: id => `events/${id}`,
 	},
 	tags: 'tags',
 	tasks: {

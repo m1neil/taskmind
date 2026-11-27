@@ -3,10 +3,10 @@ import routes from '@/shared/config/routes/apiRoutes'
 
 export const taskApi = baseApi.injectEndpoints({
 	endpoints: build => {
-		const mutation = (method, path) =>
+		const mutation = (method, path, tags = ['Tasks', 'Analytics']) =>
 			build.mutation({
 				query: ({ id, body }) => ({ url: path(id), method, body }),
-				invalidatesTags: ['Tasks', 'Analytics'],
+				invalidatesTags: tags,
 			})
 		return {
 			getTasks: build.query({
@@ -33,6 +33,9 @@ export const taskApi = baseApi.injectEndpoints({
 				}),
 			}),
 			createTask: mutation('POST', () => routes.tasks.createTask),
+			createEvent: mutation('POST', () => routes.events.createEvent, ['Events', 'Analytics']),
+			updateEvent: mutation('PATCH', routes.events.updateEvent, ['Events', 'Analytics']),
+			deleteEvent: mutation('DELETE', routes.events.removeEvent, ['Events', 'Analytics']),
 			updateTask: mutation('PATCH', routes.tasks.updateTaskById),
 			deleteTask: mutation('DELETE', routes.tasks.removeTask),
 			addSubtask: mutation('POST', routes.tasks.createSubTask),
@@ -46,6 +49,9 @@ export const {
 	useGetSummaryQuery,
 	useGetCategoriesQuery,
 	useGetEventsQuery,
+	useCreateEventMutation,
+	useUpdateEventMutation,
+	useDeleteEventMutation,
 	useBreakdownMutation,
 	useCreateTaskMutation,
 	useUpdateTaskMutation,
