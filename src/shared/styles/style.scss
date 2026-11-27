@@ -102,3 +102,32 @@ body {
 	line-height: 1.4;
 	letter-spacing: toRem(2);
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// Скролбари у стилі сайту
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+html {
+	scrollbar-gutter: stable;
+}
+* {
+	scrollbar-width: thin;
+	scrollbar-color: #4d4668 transparent;
+}
+*::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+*::-webkit-scrollbar-track,
+*::-webkit-scrollbar-corner {
+	background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+	background: #4d4668;
+	background-clip: padding-box;
+	border: 2px solid transparent;
+	border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+	background: #665d8c;
+	background-clip: padding-box;
+}

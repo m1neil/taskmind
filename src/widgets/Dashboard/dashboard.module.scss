@@ -29,5 +29,5 @@
 .filters button { padding:7px 0; font-size:12px; }
 .event { padding:12px; background:#ffffff07; border-left:3px solid var(--accent-color); border-radius:6px; font-size:13px; }
 .event b { margin-right:6px; }
-.taskList { display:grid;align-content:start;gap:8px;max-height:clamp(230px,48vh,620px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#51496c transparent;padding:2px; }
+.taskList { display:grid;align-content:start;gap:8px;max-height:clamp(230px,48vh,620px);overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#51496c transparent;padding:2px; }
 @media(max-width:1320px) { .stats {grid-template-columns:repeat(2,minmax(0,1fr));} }

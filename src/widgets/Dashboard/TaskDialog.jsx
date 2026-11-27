@@ -10,14 +10,18 @@ import editorStyles from './editor.module.scss'
 
 function initialDraft(task) {
 	const date = task?.dueAt && new Date(task.dueAt)
+	const pad = n => String(n).padStart(2, '0')
 	return {
 		title:task?.title ?? '', description:task?.description ?? '',
 		priority:task ? enumIndex(task.priority,priorities) : 1, categoryId:task?.categoryId ?? '',
-		date:date ? `${dayKey(date)}T${String(date.getHours()).padStart(2,'0')}:${String(date.getMinutes()).padStart(2,'0')}` : '',
+		date:date ? dayKey(date) : '',
+		time:date ? `${pad(date.getHours())}:${pad(date.getMinutes())}` : '',
 		minutes:task?.estimatedTimeMinutes ?? '', tags:task?.tags.map(t=>t.name).join(', ') ?? '',
 		subtasks:task?.subtasks.map(t=>({...t,key:t.id})) ?? [],
 	}
 }
+
+const MOTION = 160
 
 export default function TaskDialog({ task, initialPrompt='', resume, onClose: unmount }) {
 	const dialog = useRef(null)
@@ -43,7 +47,7 @@ export default function TaskDialog({ task, initialPrompt='', resume, onClose: un
 	useEffect(()=>{
 		const el=dialog.current
 		if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-		const animation=el.animate([{opacity:0,transform:'translateY(8px) scale(.985)'},{opacity:1,transform:'none'}],{duration:300,easing:'ease-out'})
+		const animation=el.animate([{opacity:0},{opacity:1}],{duration:MOTION,easing:'ease-out'})
 		return ()=>animation.cancel()
 	},[ai,edit])
 	function close(keep){
@@ -53,7 +57,7 @@ export default function TaskDialog({ task, initialPrompt='', resume, onClose: un
 		if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
 		el.dataset.closing='true'
 		el.inert=true
-		el.animate([{opacity:getComputedStyle(el).opacity},{opacity:0,transform:'translateY(8px) scale(.985)'}],{duration:300,easing:'ease-in',fill:'forwards'}).finished.then(finish,()=>{})
+		el.animate([{opacity:getComputedStyle(el).opacity},{opacity:0}],{duration:MOTION,easing:'ease-in',fill:'forwards'}).finished.then(finish,()=>{})
 	}
 	const onClose=()=>close(true)
 	function outside(e){
@@ -75,7 +79,8 @@ export default function TaskDialog({ task, initialPrompt='', resume, onClose: un
 		await run(async()=>{
 			const state=saved.current
 			const body={title:draft.title.trim(),description:draft.description,priority:Number(draft.priority),
-				categoryId:draft.categoryId||null,dueAt:draft.date?new Date(draft.date).toISOString():null,
+				categoryId:draft.categoryId||null,
+				dueAt:draft.date?new Date(`${draft.date}T${draft.time||'09:00'}`).toISOString():null,
 				estimatedTimeMinutes:draft.minutes===''?null:Number(draft.minutes),
 				tags:draft.tags.split(',').map(t=>t.trim()).filter(Boolean)}
 			if (!state.id) state.id=(await create({body}).unwrap()).id
@@ -112,7 +117,7 @@ export default function TaskDialog({ task, initialPrompt='', resume, onClose: un
 			const seen=new Set(draft.subtasks.map(t=>t.title.trim().toLowerCase()))
 			const additions=rows.filter(row=>{const key=row.title.trim().toLowerCase();if(seen.has(key))return false;seen.add(key);return true})
 			field('subtasks',[...draft.subtasks,...additions.map(row=>({key:crypto.randomUUID(),title:row.title.trim(),isCompleted:false}))]);setAi(false)
-		}}/>:edit?<TaskEditor {...{task,draft,field,categories,categoryError,newTitle,setNewTitle,busy,onClose,save,error}} onBreakdown={()=>setAi(true)}/>:<div className={s.body}>
+		}}/>:edit?<TaskEditor {...{task,draft,field,categories,categoryError,newTitle,setNewTitle,busy,onClose,save,error}} onCancel={()=>close(false)} onBreakdown={()=>setAi(true)}/>:<div className={s.body}>
 			<small>TASK TITLE</small><h2>{task.title}</h2><div className={s.chips}><span>{priorities[enumIndex(task.priority,priorities)]} Priority</span>{task.categoryName&&<span>{task.categoryName}</span>}<span>{['To Do','In Progress','Completed'][enumIndex(task.status,statuses)]}</span></div>
 			<small>DESCRIPTION</small><p>{task.description||'No description.'}</p>
 			<div className={s.metrics}><div><small>DUE DATE</small>{formatDate(task.dueAt)}</div><div><small>DURATION</small>{task.estimatedTimeMinutes?`${task.estimatedTimeMinutes} min`:'No estimate'}</div><div><small>PROGRESS</small>{progress}%</div></div>

@@ -1,6 +1,6 @@
-.dialog { margin:auto; width:min(680px,92vw); max-height:92vh; overflow:auto; color:var(--text-gray-color); background:#161d2f; border:1px solid #323b51; border-radius:14px; color-scheme:dark; }
+.dialog { margin:auto; width:min(680px,92vw); max-height:92vh; overflow:auto; scrollbar-gutter:stable; color:var(--text-gray-color); background:#161d2f; border:1px solid #323b51; border-radius:14px; color-scheme:dark; }
 .dialog::backdrop { background:#030711b8; }
-.motion::backdrop {opacity:1;transition:opacity .3s ease;}
+.motion::backdrop {opacity:1;transition:opacity .16s ease;}
 .motion[data-closing]::backdrop {opacity:0;}
 @starting-style { .motion[open]::backdrop {opacity:0;} }
 .motion header button:is([aria-label="Close dialog"],[aria-label="Back to task"]):is(:hover,:focus-visible) {color:#ff8585;background:#ff424224;box-shadow:inset 0 0 0 1px #ff595945;}
@@ -36,7 +36,7 @@
 .metrics small,.suggestion span {display:block;margin-bottom:5px;}
 .metrics>div:last-child {color:#a18aff;}
 .checklist {display:grid;gap:8px;}
-.checklist {max-height:32vh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#51496c transparent;}
+.checklist {max-height:32vh;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#51496c transparent;}
 .dialog button {transition:background-color .3s,color .3s,filter .3s;}
 .dialog button:hover:not(:disabled) {filter:brightness(1.15);}
 .dialog button:focus-visible {outline:2px solid var(--accent-color);outline-offset:2px;}

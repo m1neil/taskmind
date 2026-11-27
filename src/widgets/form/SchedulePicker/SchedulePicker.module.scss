@@ -1,20 +1,130 @@
-.picker {position:relative;min-width:0;}
-.trigger,.time input {width:100%;min-height:52px;padding:10px 15px;background:var(--dark-bg-color);border:1px solid #ffffff16;border-radius:10px;text-align:left;color:var(--text-gray-color);transition:box-shadow .3s,border-color .3s;}
-.trigger i {margin-right:8px;}
-.trigger:hover {border-color:#635780;}
-.trigger:focus-visible,.trigger[aria-expanded=true] {outline:0;border-color:var(--accent-color);box-shadow:0 0 0 3px #6c4dff24;}
-.popup {position:absolute;z-index:4;top:calc(100% + 5px);left:0;width:274px;padding:12px;border:1px solid #3d3856;border-radius:12px;background:#1b2234;box-shadow:0 12px 28px #06081480;}
-.picker:last-child .popup {left:auto;right:0;}
-.heading,.actions {display:flex;align-items:center;justify-content:space-between;}
-.popup button {border-radius:6px;}
-.heading button,.actions button,.days button {padding:7px;}
-.days {margin:10px 0;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;}
-.popup small {color:var(--main-color);font-size:11px;}
-.days small {padding:4px;}
-.days button:hover,.actions button:hover,.heading button:hover {background:#ffffff10;}
-.days button[aria-current=date] {color:#b5a3ff;}
-.days button[aria-pressed=true],.actions button:last-child {background:var(--accent-color);color:white;}
-.time {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0;}
-.time small {display:block;margin-bottom:5px;}
-.time input,.time button {min-height:38px;height:38px;}
-.time ul {max-height:125px;}
+.picker {
+	position: relative;
+	min-width: 0;
+}
+.trigger {
+	width: 100%;
+	min-height: 52px;
+	padding: 10px 15px;
+	background: var(--dark-bg-color);
+	border: 1px solid #ffffff16;
+	border-radius: 10px;
+	text-align: left;
+	color: var(--text-gray-color);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	transition:
+		box-shadow 0.3s,
+		border-color 0.3s;
+}
+.trigger i {
+	margin-right: 8px;
+}
+.trigger:hover {
+	border-color: #635780;
+}
+.trigger:focus-visible,
+.trigger[aria-expanded='true'] {
+	outline: 0;
+	border-color: var(--accent-color);
+	box-shadow: 0 0 0 3px #6c4dff24;
+}
+.popup {
+	position: fixed;
+	z-index: 30;
+	padding: 12px;
+	border: 1px solid #343b52;
+	border-radius: 12px;
+	background: #1b2234;
+	box-shadow: 0 12px 28px #05070f9e;
+	animation: none;
+}
+.heading,
+.actions {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+.popup button {
+	border-radius: 6px;
+}
+.heading button,
+.actions button,
+.days button {
+	padding: 7px;
+}
+.heading button:hover,
+.actions button:hover,
+.days button:hover {
+	background: #ffffff0d;
+}
+.heading b {
+	color: var(--text-color);
+	font-size: 13px;
+}
+.days {
+	margin: 10px 0 2px;
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	gap: 2px;
+	text-align: center;
+}
+.popup small {
+	color: var(--main-color);
+	font-size: 11px;
+}
+.days small {
+	padding: 4px;
+}
+.days button {
+	border: 1px solid transparent;
+	color: var(--text-gray-color);
+	font-size: 12px;
+}
+.days button[aria-current='date'] {
+	border-color: #48426a;
+	color: #b5a3ff;
+}
+.days button[aria-pressed='true'] {
+	background: var(--accent-color);
+	border-color: var(--accent-color);
+	color: white;
+}
+.time {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+	margin-bottom: 10px;
+}
+.time small {
+	display: block;
+	margin-bottom: 5px;
+}
+.time button {
+	min-height: 38px;
+	height: 38px;
+}
+.time ul {
+	max-height: 132px;
+	animation: none;
+}
+.actions button:last-child {
+	background: var(--accent-color);
+	color: white;
+}
+.actions .clear:is(:hover, :focus-visible) {
+	color: #ff8585;
+	background: #ff424224;
+}
+.actions {
+	gap: 10px;
+	margin-top: 4px;
+	padding-top: 10px;
+	border-top: 1px solid #ffffff0e;
+}
+@media (prefers-reduced-motion: reduce) {
+	.picker * {
+		transition: none;
+	}
+}

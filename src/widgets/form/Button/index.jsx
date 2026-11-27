@@ -6,19 +6,22 @@ const Button = ({
 	size = '',
 	icon = '',
 	fullWidth = '',
+	className = '',
 	...rest
 }) => {
 	const sizeClass = size ? styles[`button--${size}`] : ''
 	const borderClass = border ? styles['button--border'] : ''
-	const iconClass = icon ?? ''
 	const widthClass = fullWidth ? styles['button--long'] : ''
 	const classNames = [
 		styles.button,
 		borderClass,
 		sizeClass,
-		iconClass,
+		icon,
 		widthClass,
-	].join(' ')
+		className,
+	]
+		.filter(Boolean)
+		.join(' ')
 
 	return (
 		<button
