@@ -11,7 +11,6 @@ export const yupMessages = {
 		includeExtraLetter: 'The password must contain at least one capital letter',
 		includeDigit: 'The password must contain at least one number',
 	},
-	rememberMe: 'You must accept the terms to continue',
 }
 
 export const initValuesLoginScheme = {
@@ -29,7 +28,7 @@ const loginScheme = yup.object().shape({
 		.string()
 		.required(yupMessages.password.required)
 		.min(MIN_LENGTH_PASSWORD, yupMessages.password.minLength),
-	rememberMe: yup.boolean().oneOf([true], yupMessages.rememberMe),
+	rememberMe: yup.boolean().default(false),
 })
 
 export default loginScheme

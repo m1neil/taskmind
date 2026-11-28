@@ -8,17 +8,22 @@ import {
 	setCredentials,
 } from '@/entities/session'
 import frontRoutes from '@/shared/config/routes/frontRoutes.js'
+import { storedSession } from '@/entities/session/model/refreshTokenStorage'
 
 let pendingRestore
 
-async function restoreSession(refreshToken) {
+async function restoreSession() {
+	const session = storedSession()
+	if (!session || store.getState().auth.user) return
+	let current = session
 	try {
 		const tokens = await store
 			.dispatch(
-				sessionApi.endpoints.refresh.initiate(refreshToken, { track: false }),
+				sessionApi.endpoints.refresh.initiate(session.token, { track: false }),
 			)
 			.unwrap()
-		sessionStorage.setItem('refreshToken', tokens.refreshToken)
+		if (!session.rotate(tokens.refreshToken)) return
+		current = storedSession()
 		store.dispatch(setAccessToken(tokens.accessToken))
 
 		const user = await store
@@ -32,15 +37,17 @@ async function restoreSession(refreshToken) {
 		store.dispatch(setCredentials({ accessToken: tokens.accessToken, user }))
 	} catch (error) {
 		if (error.status !== 401) throw error
-		sessionStorage.removeItem('refreshToken')
+		current?.remove()
 		store.dispatch(logout())
 	}
 }
 
 export async function authCheckLoader(route) {
-	const refreshToken = sessionStorage.getItem('refreshToken')
-	if (!store.getState().auth.user && refreshToken) {
-		pendingRestore ??= restoreSession(refreshToken).finally(() => {
+	if (!store.getState().auth.user && storedSession()) {
+		// Remembered tabs share a rotating refresh token. Read it inside the lock.
+		pendingRestore ??= (navigator.locks
+			? navigator.locks.request('taskmind.session.refresh', restoreSession)
+			: restoreSession()).finally(() => {
 			pendingRestore = undefined
 		})
 		await pendingRestore

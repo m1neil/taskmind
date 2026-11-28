@@ -4,6 +4,7 @@ import frontRoutes from '@/shared/config/routes/frontRoutes'
 import { useDispatch } from 'react-redux'
 import { useLoginMutation } from '../api/loginApi'
 import { setCredentials } from '@/entities/session'
+import { saveLoginToken } from '@/entities/session/model/refreshTokenStorage'
 import { FormProvider } from 'react-hook-form'
 import FormBlock from '@/widgets/form/FormBlock'
 import BottomFooter from '@/widgets/form/BottomFooter'
@@ -27,7 +28,7 @@ const LoginForm = () => {
 		const { accessToken, refreshToken, ...user } =
 			await loginMutation(userData).unwrap()
 		if (user?.userId) {
-			sessionStorage.setItem('refreshToken', refreshToken)
+			saveLoginToken(refreshToken, userData.rememberMe)
 			dispatch(setCredentials({ accessToken, user }))
 			navigate(frontRoutes.pages.mainLayout.HomePage.navigationPath)
 		}
@@ -72,7 +73,6 @@ const LoginForm = () => {
 						<Checkbox
 							notLineThrough
 							label="Remember me"
-							error={errors.privacyPolicy?.message}
 							{...register('rememberMe')}
 						/>
 					</div>
