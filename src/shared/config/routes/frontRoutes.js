@@ -43,7 +43,7 @@ const frontRoutes = {
 				meta: {
 					title: 'Assistant page',
 					isInMenu: true,
-					requireAuth: false,
+					requireAuth: true,
 				},
 			},
 			AnalyticsPage: {

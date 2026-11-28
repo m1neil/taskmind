@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { baseApi } from '@/shared/api/baseApi'
 import { useUpdateTaskMutation } from '@/entities/task'
 import { taskBody } from '@/entities/task/model/dashboard'
@@ -75,6 +76,7 @@ export function AssistantDialog({date,tasks,onApplied,onClose}) {
 	return <Modal title="Ask assistant" onClose={onClose} busy={applyState.isLoading}><form className={s.dialogBody} onSubmit={submit}>
 		<label>Planning request · {date}<textarea disabled={busy} maxLength={1000} value={instruction} onChange={e=>{setInstruction(e.target.value);setReply(null);setError('')}} placeholder="Move a task to tomorrow at 16:00, or leave blank to analyze the day…"/></label>
 		<small>Preview a change, then apply it to your planner. Task deadlines stay unchanged.</small>
+		<Link to={`/assistant?date=${date}`}>Open full chat for this day →</Link>
 		{error && <p role="alert">{error}</p>}
 		{proposal && <section aria-live="polite"><h3>Schedule preview</h3>
 			{[proposal.meeting,proposal.slot].filter(Boolean).map((item,i)=><p key={i}><strong>{item.title}</strong> · {item.date} · {slotTime(item.start)}–{slotTime(item.end)}</p>)}

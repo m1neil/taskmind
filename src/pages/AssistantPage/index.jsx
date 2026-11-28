@@ -1,13 +1,5 @@
-import styles from './AssistantPage.module.scss'
+import AssistantChat from '@/widgets/AssistantChat'
 
-const AssistantPage = ({}) => {
-  return (
-    <div
-      className={styles['assistant-page']}
-    >
-      <h1>AssistantPage</h1>
-    </div>
-  )
+export default function AssistantPage() {
+	return <AssistantChat/>
 }
-
-export default AssistantPage

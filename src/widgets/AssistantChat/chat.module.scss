@@ -1,0 +1,26 @@
+.chat {height:100dvh;min-width:0;display:flex;flex-direction:column;color:var(--text-color,#e7eafa);background:#0b1020}
+.header,.composer,.load,.controls {display:flex;align-items:center;gap:12px}
+.header,.composer {flex-shrink:0;background:#101626;padding:14px clamp(16px,3vw,40px);border-block-end:1px solid #ffffff10}
+.header i {padding:10px;background:#7860ff20;color:#aa93ff;border-radius:10px}
+.header strong,.header small,.load small {display:block}
+.chat small,.cards span {color:#aab2c7;font-size:12px}
+.header a,.status {margin-left:auto;font-size:12px;color:#bbaeff}
+.status {padding:4px 9px;border-radius:12px;background:#ffffff0c}
+.feed {min-height:0;flex:1;overflow:auto;display:flex;align-items:flex-start;flex-direction:column;gap:20px;padding:24px clamp(16px,3vw,40px);scrollbar-width:thin;overflow-anchor:none}
+.turn {display:grid;gap:20px;width:100%}
+.bot,.user {max-width:min(90%,800px);min-width:0;overflow-wrap:anywhere}
+.user {align-self:flex-end;justify-self:end;text-align:right}
+.bot>small,.user>small {display:block;margin-bottom:6px}
+.bot p,.user p {padding:12px 15px;line-height:1.5;white-space:pre-wrap;text-align:left;background:#181f31;border-radius:0 12px 12px;border-left:3px solid #8565ff}
+.user p {background:#25213e;border:1px solid #7863cd;border-radius:12px 0 12px 12px}
+.cards {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.card {display:grid;align-content:start;gap:7px;padding:12px;border:1px solid #554971;border-radius:10px;background:#151c2d}
+.card[data-kind=event]{border-color:#376677}
+.controls {flex-wrap:wrap;font-size:12px}
+.chat button:focus-visible,.chat a:focus-visible,.chat textarea:focus-visible {outline:2px solid #ad98ff;outline-offset:2px}
+.load {padding:14px;border:1px solid #ffffff12;border-radius:10px;background:#151d2f}.load div{flex:1}.load progress{width:100%;height:6px;accent-color:#8267ec}.load a,.older,.controls button:last-child {color:#baaaff}
+.composer {border-block:1px solid #ffffff10;padding-block:16px}
+.composer textarea {flex:1;min-width:0;resize:vertical;max-height:120px;background:#181f31;color:inherit;padding:12px;border:1px solid #ffffff15;border-radius:10px}
+.composer>button {border-radius:10px;padding:13px;background:var(--accent-color,#7855ff);color:white}.composer>button:disabled{opacity:.5}
+.compact {position:sticky;top:0;border-left:1px solid #ffffff12}
+.compact .feed,.compact .composer,.compact .header {padding:14px}.compact .bot,.compact .user {max-width:100%}.compact .card {width:100%}

@@ -2,12 +2,4 @@
 .center {padding:28px clamp(16px,2.2vw,32px);display:flex;flex-direction:column;gap:24px;min-width:0;}
 .center h1 {color:white;font-size:28px;margin-bottom:8px;}
 .panels {flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;}
-.assistant {display:flex;flex-direction:column;position:sticky;top:0;height:100vh;background:var(--dark-bg-color);border-left:1px solid #ffffff12;}
-.assistant header,.assistant form {display:flex;align-items:center;gap:10px;padding:18px;border-bottom:1px solid #ffffff12;}
-.assistant header {color:white;font-weight:600;}
-.assistant i {color:var(--accent-color);}
-.assistant p {margin:16px;padding:16px;border-radius:0 12px 12px;background:#1c233d;font-size:14px;line-height:1.6;}
-.assistant form {margin-top:auto;border-top:1px solid #ffffff12;}
-.assistant input,.assistant button {background:#181f32;padding:12px;border-radius:10px;}
-.assistant button {color:white;background:var(--accent-color);}
 @media(max-width:1180px){.panels{grid-template-columns:minmax(0,1fr);}}

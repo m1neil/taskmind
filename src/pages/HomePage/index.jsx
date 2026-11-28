@@ -9,6 +9,7 @@ import Calendar from '@/widgets/Dashboard/Calendar'
 import MyTasks from '@/widgets/Dashboard/MyTasks'
 import Summary from '@/widgets/Dashboard/Summary'
 import TaskDialog from '@/widgets/Dashboard/TaskDialog'
+import AssistantChat from '@/widgets/AssistantChat'
 import s from './HomePage.module.scss'
 
 export default function HomePage() {
@@ -18,7 +19,6 @@ export default function HomePage() {
 	const {data:summary}=useGetSummaryQuery()
 	const [update,mutation]=useUpdateTaskMutation()
 	const [search,setSearch]=useState(''),[filter,setFilter]=useState('All'),[dialog,setDialog]=useState(null)
-	const [prompt,setPrompt]=useState('')
 	const assistant=useRef(null)
 	const drafts=useRef(new Map())
 	const open=(key,params)=>setDialog({...params,key,resume:drafts.current.get(key)})
@@ -33,14 +33,8 @@ export default function HomePage() {
 		{mutation.isError&&<p role="alert">Could not change task status. Please retry.</p>}
 		<div className={s.panels}><Calendar tasks={list} {...{rowProps,taskState}}/>
 			<MyTasks tasks={list} {...{filter,setFilter,search,rowProps,taskState}} onAdd={()=>open('new',{})}/></div>
-	</div><aside className={s.assistant}>
-		<header><i className="--icon-sparkles"/> AI Assistant</header>
-		<p>What are you working on? Describe a task and I can suggest a plan with subtasks.</p>
-		<form onSubmit={e=>{e.preventDefault();if(prompt.trim())open(`ai:${prompt.trim()}`,{prompt:prompt.trim()})}}>
-			<input ref={assistant} value={prompt} maxLength={2000} onChange={e=>setPrompt(e.target.value)} placeholder="Describe a task…" aria-label="Task to break down"/>
-			<button disabled={!prompt.trim()} aria-label="Open AI task planner" className="--icon-send"/>
-		</form></aside>
-		{dialog&&<TaskDialog task={list.find(t=>t.id===dialog.task?.id)??dialog.task} resume={dialog.resume} initialPrompt={dialog.prompt} onClose={snapshot=>{
+	</div><AssistantChat compact inputRef={assistant}/>
+		{dialog&&<TaskDialog task={list.find(t=>t.id===dialog.task?.id)??dialog.task} resume={dialog.resume} onClose={snapshot=>{
 			if(snapshot)drafts.current.set(dialog.key,snapshot)
 			else drafts.current.delete(dialog.key)
 			setDialog(null)
