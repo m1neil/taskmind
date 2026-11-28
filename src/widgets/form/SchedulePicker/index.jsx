@@ -19,7 +19,7 @@ const config = {
 	time: { label: 'Time', icon: '--icon-clock' },
 }
 
-export default function SchedulePicker({ mode = 'date', label = config[mode].label, value, onChange, clearable = true }) {
+export default function SchedulePicker({ mode = 'date', label = config[mode].label, value, onChange, clearable = true, markedDates, triggerText }) {
 	const root = useRef(null)
 	const trigger = useRef(null)
 	const popup = useRef(null)
@@ -127,7 +127,7 @@ export default function SchedulePicker({ mode = 'date', label = config[mode].lab
 				}}
 			>
 				<i className={icon} />
-				{display}
+				{triggerText ?? display}
 			</button>
 			{open && (
 				<section
@@ -186,7 +186,8 @@ export default function SchedulePicker({ mode = 'date', label = config[mode].lab
 											key={day}
 											type="button"
 											style={!i ? { gridColumnStart: offset + 1 } : undefined}
-											aria-label={day}
+											aria-label={markedDates?.has(day) ? `${day}, has tasks` : day}
+											data-marked={markedDates?.has(day) || undefined}
 											aria-current={
 												day === key(now) ? 'date' : undefined
 											}
@@ -207,6 +208,7 @@ export default function SchedulePicker({ mode = 'date', label = config[mode].lab
 									)
 								})}
 							</div>
+							{markedDates && <small className={s.legend}>Day with tasks</small>}
 						</>
 					)}
 					{mode !== 'date' && (

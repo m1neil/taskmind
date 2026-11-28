@@ -34,7 +34,7 @@ const frontRoutes = {
 				meta: {
 					title: 'Planner page',
 					isInMenu: true,
-					requireAuth: false,
+					requireAuth: true,
 				},
 			},
 			AssistantPage: {

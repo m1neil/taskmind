@@ -91,6 +91,11 @@
 	border-color: var(--accent-color);
 	color: white;
 }
+.days button[data-marked] {position:relative}
+.days button[data-marked]::after,.legend::before {content:'';width:5px;height:5px;border-radius:50%;background:#bbadff}
+.days button[data-marked]::after {position:absolute;left:50%;bottom:1px;transform:translateX(-50%)}
+.days button[aria-pressed=true]::after {background:white}
+.legend {display:flex;align-items:center;gap:6px;margin:8px 0}
 .time {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
