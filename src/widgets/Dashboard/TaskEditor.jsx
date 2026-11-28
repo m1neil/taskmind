@@ -4,10 +4,21 @@ import Checkbox from '@/widgets/form/Checkbox'
 import Select from '@/widgets/form/Select'
 import SchedulePicker from '@/widgets/form/SchedulePicker'
 import {priorities} from '@/entities/task/model/dashboard'
+import {chatApi} from '@/entities/assistant/api'
 import s from './editor.module.scss'
 
 export default function TaskEditor({task,draft,field,categories,categoryError,newTitle,setNewTitle,busy,onClose,onCancel,save,error,onBreakdown}) {
 	const [adding,setAdding]=useState(false)
+	const [refine,request]=chatApi.useRefineTaskMutation()
+	const [notice,setNotice]=useState('')
+	async function refineDraft(){
+		setNotice('')
+		try {
+			const result=await refine({title:draft.title,description:draft.description,minutes:Number(draft.minutes)||null}).unwrap()
+			field('title',result.title);field('minutes',result.minutes)
+			setNotice(result.assumption||'Draft updated. Review the title and duration before saving.')
+		}catch(e){setNotice(e.status===429?'Too many requests. Please try again in a minute.':'Could not refine the task. Your draft has been kept.')}
+	}
 	const tag=draft.pendingTag??''
 	const setTag=value=>field('pendingTag',value)
 	const tags=draft.tags.split(',').map(t=>t.trim()).filter(Boolean)
@@ -17,10 +28,12 @@ export default function TaskEditor({task,draft,field,categories,categoryError,ne
 		field('subtasks',[...draft.subtasks,{key:crypto.randomUUID(),title:newTitle.trim(),isCompleted:false}])
 		setNewTitle('');setAdding(false)
 	}
-	return <form onSubmit={save} noValidate><fieldset disabled={busy} className={s.form}>
+	return <form onSubmit={save} noValidate><fieldset disabled={busy||request.isLoading} className={s.form}>
 		<header><h2>{task?'Edit Task':'Create Task'}</h2><button type="button" aria-label="Close dialog" onClick={onClose}>×</button></header>
 		<input className={s.control} autoFocus required placeholder="Task name" aria-label="Task name" value={draft.title} onChange={e=>field('title',e.target.value)}/>
 		<textarea className={s.control} aria-label="Description" placeholder="Description (optional)" value={draft.description} onChange={e=>field('description',e.target.value)}/>
+		<Button border type="button" icon="--icon-sparkles" disabled={!draft.title.trim()} text={request.isLoading?'Estimating…':'Refine title & estimate'} onClick={refineDraft}/>
+		{notice&&<small role="status">{notice}</small>}
 		<div className={s.grid}>
 			<Select label="Priority" prefix="Priority: " icon={<i className={s.dot} data-level={draft.priority}/>} value={draft.priority} options={priorities.map((label,value)=>({label,value}))} onChange={v=>field('priority',v)}/>
 			<Select label="Category" icon={<i className="--icon-tag"/>} value={draft.categoryId} options={[{value:'',label:'Category'},...categories.map(c=>({value:c.id,label:c.name}))]} onChange={v=>field('categoryId',v)}/>

@@ -15,6 +15,6 @@ const baseQuery = fetchBaseQuery({
 export const baseApi = createApi({
 	reducerPath: 'api',
 	baseQuery: baseQuery,
-	tagTypes: ['User', 'Tasks', 'Events', 'Analytics', 'Categories', 'Tags', 'Conversation'],
+	tagTypes: ['User', 'Tasks', 'Events', 'Analytics', 'Categories', 'Tags', 'Conversation','Threads'],
 	endpoints: () => ({}),
 })

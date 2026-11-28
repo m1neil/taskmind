@@ -40,25 +40,40 @@ function Detail({target,close}) {
 	return task?<TaskDialog task={item} onClose={close}/>:<EventDialog event={item} onClose={close}/>
 }
 
-function Action({action,onOpen,onRefresh,refreshing}) {
+function BatchSchedule({batch,compact}) {
+	const dates=[...new Set(batch.slots.map(s=>s.date))].sort()
+	return <details open={!compact}><summary>Schedule · {dates.length} {dates.length===1?'day':'days'}</summary>
+		{dates.map(date=><section key={date}><Link to={`/planner?date=${date}`}>{date} →</Link><ul>
+			{batch.slots.filter(s=>s.date===date).map(s=><li key={s.taskId}>{range(s.start,s.end)} · {s.title}</li>)}
+		</ul></section>)}</details>
+}
+
+function Action({action,onOpen,onRefresh,refreshing,compact}) {
 	const [apply,app]=chatApi.useConfirmActionsMutation(),[dismiss,dis]=chatApi.useDismissActionMutation()
 	const [error,setError]=useState('')
 	const [stale,setStale]=useState(false)
+	const [option,setOption]=useState(null)
 	const {data:d,kind,status}=action, meeting=d.schedule?.meeting
+	const batch=d.batch??d.options?.find(o=>o.mode===option)
 	async function run(operation) {
 		setError('')
 		try { await operation.unwrap() } catch(e){setError(reason(e));setStale(e?.status===409)}
 	}
 	const applied=status==='applied'
 	return <div className={s.card} data-kind={kind}>
-		<small>{d.batch?'Group schedule change':kind==='move'?'Schedule change':kind==='event'?'Calendar event':'Task'} · {applied?(d.batch||kind==='move'?'Applied':'Created'):status==='dismissed'?'Dismissed':stale?'Outdated':'Proposed'}</small>
+		<small>{kind==='moveAll'?'Group schedule change':kind==='move'?'Schedule change':kind==='event'?'Calendar event':'Task'} · {applied?(d.batch||kind==='move'?'Applied':'Created'):status==='dismissed'?'Dismissed':stale?'Outdated':'Proposed'}</small>
 		<strong>{d.title}</strong>
-		{d.batch?<><span>From {d.batch.source} · {d.batch.slots.length} tasks</span>
-			<details><summary>View schedule</summary><ul>{d.batch.slots.map(slot=><li key={slot.taskId}><strong>{slot.title}</strong> · {slot.date} · {range(slot.start,slot.end)}</li>)}</ul></details></>:
-			<span>{[d.from&&`From ${d.from} →`,d.date??'No deadline',d.allDay?'All day':d.start!=null&&range(d.start,d.end),d.minutes&&`${d.minutes} min`,d.priority&&`${d.priority} priority`].filter(Boolean).join(' · ')}</span>}
+		{d.conflict&&<><span>Staying on {d.conflict.source} if only the tasks that fit are moved: {d.conflict.blocked.map(t=>t.title).join(', ')}</span>
+			{status==='proposed'&&!stale&&<div className={s.controls}>{d.options.map(o=><Button key={o.mode} type="button" border={option!==o.mode} aria-pressed={option===o.mode}
+				disabled={app.isLoading||dis.isLoading} text={o.mode==='spread'?'Preview across days':`Preview only the ${o.slots.length} that fit`} onClick={()=>setOption(o.mode)}/>)}</div>}</>}
+		{d.receipt&&<><Link to={`/planner?date=${d.receipt.source}`}>View original day · {d.receipt.source} →</Link>
+			{d.receipt.events.length>0&&<span>Calendar events kept: {d.receipt.events.join(', ')}</span>}</>}
+		{batch?<><span>From {batch.source} · {batch.slots.length} tasks</span><BatchSchedule batch={batch} compact={compact}/></>:
+			d.conflict?null:
+			<span>{[d.from&&`From ${d.from} →`,d.date??'No deadline',d.allDay?'All day':d.start!=null&&range(d.start,d.end),d.minutes&&`${d.estimated?'≈ ':''}${d.minutes} min`,d.priority&&`${d.priority} priority`].filter(Boolean).join(' · ')}</span>}
 		{meeting&&<span>Meeting: {meeting.title} · {meeting.date} · {range(meeting.start,meeting.end)}</span>}
 		{status==='proposed'&&<div className={s.controls}>{stale?<Button text="New preview" disabled={refreshing} onClick={onRefresh}/>:
-			<Button text={d.batch?`Move all (${d.batch.slots.length})`:kind==='move'?'Apply changes':`Create ${kind}`} disabled={app.isLoading||dis.isLoading} onClick={()=>run(apply([action.id]))}/>}
+			(!d.conflict||batch)&&<Button text={batch?`Move ${batch.slots.length} tasks`:kind==='move'?'Apply changes':`Create ${kind}`} disabled={app.isLoading||dis.isLoading} onClick={()=>run(apply({actionIds:[action.id],option}))}/>}
 			<button disabled={app.isLoading||dis.isLoading} onClick={()=>run(dismiss(action.id))}>Dismiss</button></div>}
 		{applied&&<div className={s.controls}>{action.taskId&&<button onClick={()=>onOpen({type:'task',id:action.taskId})}>Open task →</button>}
 			{action.eventId&&<button onClick={()=>onOpen({type:'event',id:action.eventId,date:meeting?.date??d.date})}>Open event →</button>}</div>}
@@ -66,18 +81,72 @@ function Action({action,onOpen,onRefresh,refreshing}) {
 	</div>
 }
 
+function TurnActions({turn,latest,compact,onOpen,refreshing,onRefresh}) {
+	const [apply,state]=chatApi.useConfirmActionsMutation()
+	const ids=turn.actions.filter(a=>a.kind==='task'&&a.status==='proposed').map(a=>a.id)
+	return <fieldset disabled={state.isLoading} className={s.actionGroup}>
+		{ids.length>1&&<div className={s.bulk}>
+			<Button text={`Create all ${ids.length} tasks`} onClick={()=>apply({actionIds:ids})}/>
+			{latest&&<small>Or reply “Confirm all tasks”.</small>}
+		</div>}
+		{state.error&&<small role="alert">{reason(state.error)}</small>}
+		<div className={s.cards}>{turn.actions.map(a=><Action key={a.id} action={a} {...{onOpen,compact,refreshing,onRefresh}}/>)}</div>
+	</fieldset>
+}
+
 export default function AssistantChat({compact=false,inputRef}) {
 	const user=useSelector(selectAuthUser)
 	const account=user?.id??user?.userId??user?.email
-	return account?<Conversation key={account} {...{account,compact,inputRef}}/>:null
+	return account?<ChatWorkspace key={account} {...{account,compact,inputRef}}/>:null
 }
 
-function Conversation({account,compact,inputRef}) {
+function ChatWorkspace({account,compact,inputRef}) {
+	const selectionKey=`taskmind.activeChat.${account}`
+	const [selected,setSelected]=useState(()=>sessionStorage.getItem(selectionKey))
+	const list=chatApi.useThreadsQuery(account,{refetchOnMountOrArgChange:true})
+	const [create,creating]=chatApi.useNewThreadMutation(),[remove,deleting]=chatApi.useDeleteThreadMutation()
+	const [confirm,setConfirm]=useState(null),[error,setError]=useState('')
+	const threads=list.currentData??[]
+	const thread=threads.find(t=>t.id===selected)??threads[0]
+	const busy=creating.isLoading||deleting.isLoading
+	function select(id){
+		setSelected(id);setConfirm(null);setError('')
+		if(id)sessionStorage.setItem(selectionKey,id);else sessionStorage.removeItem(selectionKey)
+	}
+	async function add(){
+		setError('')
+		try {const t=await create(account).unwrap();select(t.id)}catch{setError('Could not create chat. Please retry.')}
+	}
+	async function discard(){
+		const id=confirm
+		try {
+			await remove({id,account}).unwrap()
+			const key=`taskmind.chat.${account}.${id}`
+			sessionStorage.removeItem(key);sessionStorage.removeItem(`${key}.draft`)
+			select(threads.find(t=>t.id!==id)?.id??null)
+		}catch{setError('Could not delete chat. Please retry.')}
+	}
+	const switcher=<div className={s.threadBar}>
+		{threads.length>0&&<select aria-label="Choose chat" value={thread?.id??''} disabled={busy} onChange={e=>select(e.target.value)}>
+			{threads.map((t,i)=><option key={t.id} value={t.id}>{t.title==='New chat'?`New chat · ${threads.length-i}`:t.title}</option>)}</select>}
+		<button ref={thread?undefined:inputRef} onClick={add} disabled={busy||list.isLoading||list.isError}>+ New chat</button>
+		{thread&&<button onClick={()=>setConfirm(thread.id)} disabled={busy} aria-label="Delete selected chat">Delete</button>}
+		{confirm===thread?.id&&confirm&&<div className={s.deletePrompt}>Delete “{thread.title}” and its messages? Created tasks and events will stay.
+			<div className={s.controls}><Button text="Delete chat" disabled={busy} onClick={discard}/><button disabled={busy} onClick={()=>setConfirm(null)}>Cancel</button></div></div>}
+		{error&&<small role="alert">{error}</small>}
+	</div>
+	if(thread)return <Conversation key={thread.id} threadId={thread.id} {...{account,compact,inputRef,switcher}}/>
+	return <section className={`${s.chat} ${compact?s.compact:''}`} aria-label="AI Assistant"><header className={s.header}><strong>AI Assistant</strong>{compact&&<Link to="/assistant">Full chat ↗</Link>}</header>
+		{switcher}<div className={s.feed}>{list.isError?<p role="alert">Could not load chats. <button onClick={list.refetch}>Retry</button></p>:
+			list.isLoading?'Loading chats…':'Start a new chat to plan your tasks and day.'}</div></section>
+}
+
+function Conversation({account,threadId,compact,inputRef,switcher}) {
 	const [params]=useSearchParams()
 	const selected=!compact&&/^\d{4}-\d{2}-\d{2}$/.test(params.get('date')??'')?params.get('date'):undefined
-	const history=chatApi.useConversationInfiniteQuery(account,{refetchOnMountOrArgChange:true})
-	const [send,request]=chatApi.useSendMessageMutation({fixedCacheKey:`chat:${account}`})
-	const key=`taskmind.chat.${account}`,store=sessionStorage
+	const history=chatApi.useConversationInfiniteQuery({account,threadId},{refetchOnMountOrArgChange:true})
+	const [send,request]=chatApi.useSendMessageMutation({fixedCacheKey:`chat:${account}:${threadId}`})
+	const key=`taskmind.chat.${account}.${threadId}`,store=sessionStorage
 	const [text,setText]=useState(()=>store.getItem(`${key}.draft`)??'')
 	const [pending,setPending]=useState(()=>JSON.parse(store.getItem(key)??'null'))
 	const [detail,setDetail]=useState(null)
@@ -97,15 +166,16 @@ function Conversation({account,compact,inputRef}) {
 	async function submit(body) {
 		bottom.current=true
 		store.setItem(key,JSON.stringify(body));setPending(body);draft('')
-		try { await send({account,body}).unwrap();store.removeItem(key);setPending(null) } catch { /* Retry reuses clientMessageId. */ }
+		try { await send({account,body:{...body,threadId}}).unwrap();store.removeItem(key);setPending(null) } catch { /* Retry reuses clientMessageId. */ }
 	}
 	function start(e){
 		e.preventDefault()
-		if(text.trim()&&!waiting&&!request.isLoading)submit({clientMessageId:crypto.randomUUID(),text:text.trim(),date:selected,timeZone:zone()})
+		if(text.trim()&&!waiting&&!request.isLoading)submit({clientMessageId:crypto.randomUUID(),text:text.trim(),date:selected,timeZone:zone(),replyTo:latest?.id})
 	}
 	return <section className={`${s.chat} ${compact?s.compact:''}`} aria-label="AI Assistant">
 		<header className={s.header}><i className="--icon-sparkles"/><div><strong>AI Assistant</strong><small>{selected?`Planning for ${selected}`:'Powered by TaskMind AI'}</small></div>
 			{compact?<Link to="/assistant">Full chat ↗</Link>:<span className={s.status}>{history.isError?'Disconnected':pages?(pages[0].available?'Ready':'Unavailable'):'Connecting…'}</span>}</header>
+		{switcher}
 		<div className={s.feed} ref={feed} onScroll={e=>{const el=e.currentTarget;bottom.current=el.scrollHeight-el.clientHeight-el.scrollTop<72}}>
 			{history.hasNextPage&&<button className={s.older} disabled={history.isFetching} onClick={()=>{anchor.current={id:turns[0].id,height:feed.current.scrollHeight};history.fetchNextPage()}}>Earlier messages ↑</button>}
 			{history.isError&&<p role="alert">Could not load chat. <button onClick={history.refetch}>Retry</button></p>}
@@ -114,8 +184,8 @@ function Conversation({account,compact,inputRef}) {
 			{turns.map(t=><div className={s.turn} key={t.id}>
 				<div className={s.user}><small>You</small><p>{t.text}</p></div>
 				<div className={s.bot}><small>TaskMind AI</small><p>{t.reply}</p>
-					{t.actions.length>0&&<div className={s.cards}>{t.actions.map(a=><Action key={a.id} action={a} onOpen={setDetail}
-						refreshing={waiting||request.isLoading} onRefresh={()=>submit({clientMessageId:crypto.randomUUID(),text:t.text,date:t.planDate,timeZone:t.timeZone})}/>)}</div>}</div>
+					{t.actions.length>0&&<TurnActions turn={t} latest={latest.id===t.id} onOpen={setDetail} compact={compact}
+						refreshing={waiting||request.isLoading} onRefresh={()=>submit({clientMessageId:crypto.randomUUID(),text:t.text,date:t.planDate,timeZone:t.timeZone})}/>}</div>
 				{latest.id===t.id&&<Load account={account} date={summaryDate(t)}/>}
 			</div>)}
 			{waiting&&<><div className={s.user}><small>You</small><p>{pending.text}</p></div>

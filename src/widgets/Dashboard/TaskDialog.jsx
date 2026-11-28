@@ -68,7 +68,7 @@ export default function TaskDialog({ task, initialPrompt='', resume, initialStat
 	const field = (key,value)=>setDraft(prev=>({...prev,[key]:value}))
 	async function run(fn) {
 		setBusy(true); setError('')
-		try { await fn() } catch { setError('Could not finish saving your changes. Please retry.') }
+		try { await fn() } catch (e) { setError((typeof e?.data?.error==='string'?e.data.error:e?.data?.error?.message) || 'Could not finish saving your changes. Please retry.') }
 		finally { setBusy(false) }
 	}
 	async function save(e) {
