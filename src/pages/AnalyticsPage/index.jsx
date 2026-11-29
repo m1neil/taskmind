@@ -39,21 +39,10 @@ function duration(minutes) {
 	return `${hours} h${rest ? ` ${rest} min` : ''}`
 }
 
-const categoryColors = {
-	Blue: '#3b82f6',
-	Green: '#22c55e',
-	Orange: '#f97316',
-	Purple: '#8b5cf6',
-	Red: '#ef4444',
-	Yellow: '#eab308',
-	Pink: '#ec4899',
-	Teal: '#14b8a6',
-	Gray: '#6b7280',
-}
-
 function categoryColor(value) {
-	if (/^#[0-9a-f]{6}$/i.test(value ?? '')) return value
-	return categoryColors[value] ?? '#6b7280'
+	// Category colors are stored as free text, so accept any CSS color
+	// (name, hex, rgb) and fall back to a neutral dot for invalid values.
+	return value && CSS.supports?.('color', value) ? value : '#6b7280'
 }
 
 function Metric({ icon, label, value, hint, danger = false }) {
