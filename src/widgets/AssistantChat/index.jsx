@@ -72,6 +72,7 @@ function Action({action,onOpen,onRefresh,refreshing,compact}) {
 			d.conflict?null:
 			<span>{[d.from&&`From ${d.from} →`,d.date??'No deadline',d.allDay?'All day':d.start!=null&&range(d.start,d.end),d.minutes&&`${d.estimated?'≈ ':''}${d.minutes} min`,d.priority&&`${d.priority} priority`].filter(Boolean).join(' · ')}</span>}
 		{meeting&&<span>Meeting: {meeting.title} · {meeting.date} · {range(meeting.start,meeting.end)}</span>}
+		{d.subtasks&&d.subtasks.length>0&&<ul className={s.subtasks}>{d.subtasks.map((st,i)=><li key={i}>{st.title}</li>)}</ul>}
 		{status==='proposed'&&<div className={s.controls}>{stale?<Button text="New preview" disabled={refreshing} onClick={onRefresh}/>:
 			(!d.conflict||batch)&&<Button text={batch?`Move ${batch.slots.length} tasks`:kind==='move'?'Apply changes':`Create ${kind}`} disabled={app.isLoading||dis.isLoading} onClick={()=>run(apply({actionIds:[action.id],option}))}/>}
 			<button disabled={app.isLoading||dis.isLoading} onClick={()=>run(dismiss(action.id))}>Dismiss</button></div>}
