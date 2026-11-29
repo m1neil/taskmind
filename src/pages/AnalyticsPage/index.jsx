@@ -129,7 +129,7 @@ function LoadChart({ days }) {
 			<div className={styles.loadPlot}>
 				{days.map(day => {
 					const hasCapacity = day.capacityMinutes > 0
-					const height = hasCapacity ? Math.max(day.loadPercent, 4) : 0
+					const height = hasCapacity && day.loadPercent > 0 ? Math.max(day.loadPercent, 2) : 0
 					const warning = day.unscheduledTasks > 0
 
 					return (
