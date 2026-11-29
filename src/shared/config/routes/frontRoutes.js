@@ -52,7 +52,7 @@ const frontRoutes = {
 				meta: {
 					title: 'Analytics page',
 					isInMenu: true,
-					requireAuth: false,
+					requireAuth: true,
 				},
 			},
 			SettingsPage: {

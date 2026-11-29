@@ -18,6 +18,9 @@ const apiRoutes = {
 	},
 	categories: 'categories',
 	dashboard: 'dashboard/summary',
+	analytics: {
+		overview: 'analytics/overview',
+	},
 	breakdown: 'ai/task-breakdown',
 	events: {
 		getAll: 'events',
