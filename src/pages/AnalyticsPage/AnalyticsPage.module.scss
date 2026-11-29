@@ -208,7 +208,7 @@
 	position: relative;
 	width: 100%;
 	max-width: 58px;
-	border-radius: 7px 7px 3px 3px;
+	border-radius: min(7px, 50%) min(7px, 50%) 3px 3px;
 	background: linear-gradient(180deg, #9a6bff 0%, #5b8cff 100%);
 	transition: filter 0.18s ease;
 }
@@ -259,7 +259,7 @@
 	position: relative;
 	width: 100%;
 	max-width: 38px;
-	border-radius: 6px 6px 3px 3px;
+	border-radius: min(6px, 50%) min(6px, 50%) 3px 3px;
 	background: linear-gradient(180deg, #9a6bff 0%, #6d5cff 100%);
 	transition: height 0.3s ease, filter 0.18s ease;
 }
