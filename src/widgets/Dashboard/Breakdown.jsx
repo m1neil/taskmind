@@ -1,7 +1,10 @@
 import { useBreakdownMutation } from '@/entities/task'
 import Button from '@/widgets/form/Button'
 import Checkbox from '@/widgets/form/Checkbox'
+import Select from '@/widgets/form/Select'
 import s from './editor.module.scss'
+
+const PRIORITIES = ['High', 'Medium', 'Low']
 
 export default function Breakdown({
 	initialPrompt,
@@ -18,6 +21,10 @@ export default function Breakdown({
 	const [generate, { error, isLoading, reset }] = useBreakdownMutation()
 	const setPrompt = text => setPlan({ prompt: text, rows: [], chosen: [] })
 	const setChosen = chosen => setPlan({ prompt, rows, chosen })
+	const setRowPriority = (index, priority) => {
+		const nextRows = rows.map((r, i) => i === index ? { ...r, priority } : r)
+		setPlan({ prompt, rows: nextRows, chosen })
+	}
 	async function submit(e) {
 		e.preventDefault()
 		if (prompt.trim() && !isLoading) {
@@ -34,7 +41,7 @@ export default function Breakdown({
 				</h2>
 				<button
 					aria-label="Back to task"
-					onClick={onBack}
+					onClick={e => { e.stopPropagation(); onBack(); }}
 				>
 					×
 				</button>
@@ -98,7 +105,12 @@ export default function Breakdown({
 						<em>
 							{row.minutes % 60 ? `${row.minutes}m` : `${row.minutes / 60}h`}
 						</em>
-						<em data-level={row.priority}>{row.priority}</em>
+						<Select
+							label="Priority"
+							value={row.priority || 'Medium'}
+							options={PRIORITIES.map(p => ({ value: p, label: p }))}
+							onChange={v => setRowPriority(i, v)}
+						/>
 					</div>
 				))}
 			</div>
