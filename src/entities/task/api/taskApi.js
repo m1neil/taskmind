@@ -33,9 +33,18 @@ export const taskApi = baseApi.injectEndpoints({
 				}),
 			}),
 			createTask: mutation('POST', () => routes.tasks.createTask),
-			createEvent: mutation('POST', () => routes.events.createEvent, ['Events', 'Analytics']),
-			updateEvent: mutation('PATCH', routes.events.updateEvent, ['Events', 'Analytics']),
-			deleteEvent: mutation('DELETE', routes.events.removeEvent, ['Events', 'Analytics']),
+			createEvent: mutation('POST', () => routes.events.createEvent, [
+				'Events',
+				'Analytics',
+			]),
+			updateEvent: mutation('PATCH', routes.events.updateEvent, [
+				'Events',
+				'Analytics',
+			]),
+			deleteEvent: mutation('DELETE', routes.events.removeEvent, [
+				'Events',
+				'Analytics',
+			]),
 			updateTask: mutation('PATCH', routes.tasks.updateTaskById),
 			deleteTask: mutation('DELETE', routes.tasks.removeTask),
 			addSubtask: mutation('POST', routes.tasks.createSubTask),
