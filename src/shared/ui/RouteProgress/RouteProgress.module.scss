@@ -1,0 +1,41 @@
+.progress {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 1000;
+	height: 2px;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+.progress::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		90deg,
+		transparent 0%,
+		var(--accent-color) 35%,
+		#22d3ee 65%,
+		transparent 100%
+	);
+	transform: translateX(-100%);
+	animation: route-progress 1.1s ease-in-out 0.12s infinite;
+}
+
+@keyframes route-progress {
+	from {
+		transform: translateX(-100%);
+	}
+	to {
+		transform: translateX(100%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.progress::before {
+		background: var(--accent-color);
+		opacity: 0.7;
+		transform: none;
+		animation: none;
+	}
+}
