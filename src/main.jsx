@@ -9,10 +9,21 @@ import '@/shared/styles/style.scss'
 
 applyAppearance(readCachedAppearance(), { cache: false })
 
-createRoot(document.getElementById('root')).render(
+const root = createRoot(document.getElementById('root'))
+
+root.render(
 	<StrictMode>
 		<Provider store={store}>
 			<RouterProvider router={router} />
 		</Provider>
 	</StrictMode>,
 )
+
+// Signal to the static splash that React has taken over.
+// This triggers the smooth fade-out via CSS transition.
+// Small delay ensures the browser has painted the initial frame.
+requestAnimationFrame(() => {
+	requestAnimationFrame(() => {
+		document.documentElement.dataset.hydrated = 'true'
+	})
+})

@@ -4,10 +4,223 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b1020" />
     <title>taskmind</title>
+    <style>
+      :root {
+        --app-splash-accent: #6c4dff;
+        --accent-color: #6c4dff;
+      }
+
+      html {
+        background: #0b1020;
+      }
+
+      body {
+        background: #0b1020;
+        margin: 0;
+        /* Prevent scrollbar flash before JS runs */
+        overflow: hidden;
+      }
+
+      /* Remove overflow lock once React has hydrated */
+      html[data-hydrated="true"] body {
+        overflow: auto;
+      }
+
+      #root {
+        min-height: 100vh;
+      }
+
+      .app-splash {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        padding: 24px;
+        background:
+          radial-gradient(
+            78% 78% at 18% 12%,
+            color-mix(in srgb, var(--accent-color) 30%, transparent) 0%,
+            transparent 72%
+          ),
+          #0b1020;
+        color: #ffffff;
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+        /* Smooth fade-out when React hydrates */
+        opacity: 1;
+        transition: opacity 220ms ease-out, visibility 220ms ease-out;
+        pointer-events: none;
+        z-index: 9999;
+      }
+
+      /* Triggered by React after hydration */
+      html[data-hydrated="true"] .app-splash {
+        opacity: 0;
+        visibility: hidden;
+      }
+
+      .app-splash__inner {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+        text-align: center;
+      }
+
+      .app-splash__mark {
+        display: grid;
+        place-items: center;
+        width: 64px;
+        height: 64px;
+        filter: drop-shadow(
+          0 18px 40px color-mix(in srgb, var(--accent-color) 45%, transparent)
+        );
+      }
+
+      .app-splash__brand {
+        margin-top: 2px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .app-splash__status {
+        margin: 0;
+        color: #c2cad8;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+
+      .app-splash__dots {
+        display: flex;
+        gap: 7px;
+        margin-top: 2px;
+      }
+
+      .app-splash__dots span {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent-color);
+        animation: app-splash-dot 1.2s ease-in-out infinite;
+      }
+
+      .app-splash__dots span:nth-child(2) {
+        animation-delay: 0.15s;
+      }
+
+      .app-splash__dots span:nth-child(3) {
+        animation-delay: 0.3s;
+      }
+
+      .app-splash__noscript {
+        max-width: 320px;
+        margin: 0;
+        color: #ff8a8a;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      @keyframes app-splash-dot {
+        0%,
+        80%,
+        100% {
+          opacity: 0.3;
+          transform: translateY(0);
+        }
+        40% {
+          opacity: 1;
+          transform: translateY(-4px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .app-splash__dots span {
+          animation: none;
+          opacity: 0.8;
+        }
+      }
+    </style>
+    <script>
+      (function () {
+        var accent = "#6c4dff";
+        try {
+          var cached = JSON.parse(
+            localStorage.getItem("taskmind.appearance") || "null"
+          );
+          if (
+            cached &&
+            typeof cached.accentColor === "string" &&
+            /^#[0-9a-f]{6}$/i.test(cached.accentColor)
+          ) {
+            accent = cached.accentColor;
+          }
+        } catch (error) {
+          // A broken cache should never block the splash.
+        }
+        document.documentElement.style.setProperty("--accent-color", accent);
+        document.documentElement.style.setProperty("--app-splash-accent", accent);
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="app-splash" role="status" aria-live="polite">
+        <div class="app-splash__inner">
+          <svg
+            class="app-splash__mark"
+            viewBox="0 0 40 40"
+            width="64"
+            height="64"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="app-splash-gradient" x1="0" x2="40" y1="0" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="rgb(142,115,255)" offset="0" />
+                <stop stop-color="rgb(90,61,240)" offset="1" />
+              </linearGradient>
+            </defs>
+            <rect width="40" height="40" rx="10" fill="url(#app-splash-gradient)" />
+            <path
+              d="M10.625 21.875L16.875 28.125L25.625 16.875"
+              fill="none"
+              stroke="#fff"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="3"
+            />
+            <path
+              d="M29.375 5.625L30.75 9.25L34.375 10.625L30.75 12L29.375 15.625L28 12L24.375 10.625L28 9.25Z"
+              fill="#fff"
+              fill-opacity="0.92"
+            />
+          </svg>
+          <div class="app-splash__brand">TaskMind</div>
+          <p class="app-splash__status" id="app-splash-status">
+            Loading your workspace…
+          </p>
+          <div class="app-splash__dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <noscript>
+            <p class="app-splash__noscript">
+              TaskMind needs JavaScript enabled to run.
+            </p>
+          </noscript>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
+    <script>
+      setTimeout(function () {
+        var status = document.getElementById("app-splash-status");
+        if (status) {
+          status.textContent =
+            "Still loading — this can take a moment on a slow connection.";
+        }
+      }, 12000);
+    </script>
   </body>
 </html>

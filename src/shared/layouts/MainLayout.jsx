@@ -5,6 +5,7 @@ import { selectAuthUser } from '@/entities/session'
 import { useGetAppearanceQuery } from '@/entities/profile/api/profileApi'
 import { applyAppearance } from '@/shared/lib/appearance'
 import Sidebar from '@/widgets/Sidebar'
+import RouteProgress from '@/shared/ui/RouteProgress'
 import styles from './MainLayout.module.scss'
 
 function ThemeSync() {
@@ -22,6 +23,7 @@ function ThemeSync() {
 const MainLayout = () => {
 	return (
 		<div className={styles.layout}>
+			<RouteProgress />
 			<ThemeSync />
 			<Sidebar />
 			<main>
