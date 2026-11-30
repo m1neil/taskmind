@@ -82,7 +82,11 @@ const TasksPage = () => {
 		<div className={s.page}>
 			<header className={s.head}>
 				<h1>Tasks</h1>
-				<div className={s.switch} role="group" aria-label="Task view">
+				<div
+					className={s.switch}
+					role="group"
+					aria-label="Task view"
+				>
 					<button
 						type="button"
 						aria-pressed={view === 'list'}
@@ -130,7 +134,10 @@ const TasksPage = () => {
 			/>
 
 			{mutation.isError && (
-				<p className={s.error} role="alert">
+				<p
+					className={s.error}
+					role="alert"
+				>
 					Could not update the task. Please retry.
 				</p>
 			)}
@@ -138,7 +145,10 @@ const TasksPage = () => {
 			{tasksQuery.isError ? (
 				<section className={s.state}>
 					<p>Tasks unavailable.</p>
-					<Button text="Retry" onClick={tasksQuery.refetch} />
+					<Button
+						text="Retry"
+						onClick={tasksQuery.refetch}
+					/>
 				</section>
 			) : tasksQuery.isLoading ? (
 				<section className={s.state}>
