@@ -59,9 +59,9 @@ const frontRoutes = {
 				path: 'settings',
 				navigationPath: '/settings',
 				meta: {
-					title: 'Settings page',
+					title: 'Settings',
 					isInMenu: true,
-					requireAuth: false,
+					requireAuth: true,
 				},
 			},
 		},

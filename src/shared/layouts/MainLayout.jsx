@@ -1,10 +1,28 @@
+import { useEffect } from 'react'
+import { useSelector } from 'react-redux'
 import { Outlet } from 'react-router'
+import { selectAuthUser } from '@/entities/session'
+import { useGetAppearanceQuery } from '@/entities/profile/api/profileApi'
+import { applyAppearance } from '@/shared/lib/appearance'
 import Sidebar from '@/widgets/Sidebar'
 import styles from './MainLayout.module.scss'
+
+function ThemeSync() {
+	const user = useSelector(selectAuthUser)
+	const { data } = useGetAppearanceQuery(undefined, { skip: !user })
+
+	useEffect(() => {
+		if (!data) return
+		applyAppearance({ theme: data.theme, accentColor: data.accentColor })
+	}, [data])
+
+	return null
+}
 
 const MainLayout = () => {
 	return (
 		<div className={styles.layout}>
+			<ThemeSync />
 			<Sidebar />
 			<main>
 				<Outlet />

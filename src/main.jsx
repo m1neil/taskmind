@@ -4,7 +4,10 @@ import { Provider } from 'react-redux'
 import store from '@/app/store/index.js'
 import { RouterProvider } from 'react-router/dom'
 import router from '@/app/router/index.jsx'
+import { applyAppearance, readCachedAppearance } from '@/shared/lib/appearance'
 import '@/shared/styles/style.scss'
+
+applyAppearance(readCachedAppearance(), { cache: false })
 
 createRoot(document.getElementById('root')).render(
 	<StrictMode>

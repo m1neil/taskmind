@@ -17,6 +17,9 @@ const sessionSlice = createSlice({
 		setAccessToken(state, action) {
 			state.accessToken = action.payload
 		},
+		updateUser(state, action) {
+			if (state.user) state.user = { ...state.user, ...action.payload }
+		},
 		logout(state) {
 			state.user = null
 			state.accessToken = null
@@ -28,4 +31,5 @@ export const selectAuthUser = state => state.auth.user
 export const selectAccessToken = state => state.auth.accessToken
 export const sessionReducer = sessionSlice.reducer
 
-export const { setCredentials, setAccessToken, logout } = sessionSlice.actions
+export const { setCredentials, setAccessToken, updateUser, logout } =
+	sessionSlice.actions
