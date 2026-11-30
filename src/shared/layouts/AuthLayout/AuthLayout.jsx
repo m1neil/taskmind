@@ -1,12 +1,26 @@
+import { useEffect } from 'react'
 import { Outlet } from 'react-router'
 import Checkbox from '@/widgets/form/Checkbox/index.jsx'
 import RouteProgress from '@/shared/ui/RouteProgress'
 import styles from './AuthLayout.module.scss'
 import logo from '@/shared/assets/logo.svg'
 
+function SplashController() {
+	useEffect(() => {
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => {
+				document.documentElement.dataset.hydrated = 'true'
+			})
+		})
+	}, [])
+
+	return null
+}
+
 const AuthLayout = () => {
 	return (
 		<div className={styles['auth-layout']}>
+			<SplashController />
 			<RouteProgress />
 			<div className={styles['auth-wrapper']}>
 				<div className={styles['auth-sidebar']}>

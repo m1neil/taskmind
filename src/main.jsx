@@ -18,12 +18,3 @@ root.render(
 		</Provider>
 	</StrictMode>,
 )
-
-// Signal to the static splash that React has taken over.
-// This triggers the smooth fade-out via CSS transition.
-// Small delay ensures the browser has painted the initial frame.
-requestAnimationFrame(() => {
-	requestAnimationFrame(() => {
-		document.documentElement.dataset.hydrated = 'true'
-	})
-})

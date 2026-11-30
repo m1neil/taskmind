@@ -20,9 +20,24 @@ function ThemeSync() {
 	return null
 }
 
+function SplashController() {
+	useEffect(() => {
+		// Signal that the first page content has rendered.
+		// This keeps the static splash visible until the lazy route + loaders complete.
+		requestAnimationFrame(() => {
+			requestAnimationFrame(() => {
+				document.documentElement.dataset.hydrated = 'true'
+			})
+		})
+	}, [])
+
+	return null
+}
+
 const MainLayout = () => {
 	return (
 		<div className={styles.layout}>
+			<SplashController />
 			<RouteProgress />
 			<ThemeSync />
 			<Sidebar />
