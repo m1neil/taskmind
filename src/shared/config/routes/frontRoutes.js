@@ -86,13 +86,15 @@ const frontRoutes = {
 			},
 			ForgotPassPage: {
 				path: 'forgot-password',
-				navigationPath: 'auth/forgot-password',
+				navigationPath: '/auth/forgot-password',
 				meta: {
 					title: 'Forgot password page',
 					isInMenu: false,
 					requireAuth: false,
 				},
 			},
+			ResetPasswordPage: { path: 'reset-password', navigationPath: '/auth/reset-password' },
+			VerifyEmailPage: { path: 'verify-email', navigationPath: '/auth/verify-email' },
 			NotFoundPage: {
 				path: '*',
 				meta: {

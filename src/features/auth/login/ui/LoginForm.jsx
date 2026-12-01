@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import useLogin from '../model/useLogin'
 import frontRoutes from '@/shared/config/routes/frontRoutes'
 import { useDispatch } from 'react-redux'
@@ -75,6 +75,7 @@ const LoginForm = () => {
 							label="Remember me"
 							{...register('rememberMe')}
 						/>
+						<Link to={frontRoutes.pages.authLayout.ForgotPassPage.navigationPath}>Forgot password?</Link>
 					</div>
 					<Button
 						fullWidth

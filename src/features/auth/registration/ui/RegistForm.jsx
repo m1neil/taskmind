@@ -20,7 +20,7 @@ const RegistrationForm = () => {
 	} = form
 	const [
 		registrationMutation,
-		{ isLoading: isRegistration, isError: isErrorRegistration },
+		{ isLoading: isRegistration },
 	] = useRegistrationMutation()
 	const navigate = useNavigate()
 
@@ -36,7 +36,7 @@ const RegistrationForm = () => {
 		}).unwrap()
 
 		if (result?.userId) {
-			navigate(frontRoutes.pages.authLayout.LoginPage.navigationPath)
+			navigate(frontRoutes.pages.authLayout.VerifyEmailPage.navigationPath, { state: { email } })
 		}
 
 		return result

@@ -1,0 +1,45 @@
+.card {
+	max-width: 440px;
+	width: 100%;
+	overflow-wrap: anywhere;
+}
+.stack, .form, .field { display: grid; }
+.stack { gap: 24px; font-size: 14px; }
+.form { gap: 16px; }
+.field { gap: 8px; font-size: 13px; }
+.field input, .secondary, .note {
+	background: var(--dark-bg-color);
+	border-radius: 10px;
+	padding: 14px;
+}
+.field input, .secondary {
+	color: var(--text-gray-color);
+	border: 1px solid #ffffff21;
+}
+.field input { min-height: 48px; width: 100%; }
+.primary, .secondary {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	min-height: 46px;
+}
+.primary {
+	background: var(--accent-color);
+	color: white;
+	border-radius: 10px;
+	font-weight: 600;
+}
+.link, .center { text-align: center; }
+.link { color: var(--accent-color); font-weight: 600; }
+.note { display: flex; gap: 12px; align-items: center; font-size: 12px; line-height: 1.5; }
+.badge {
+	display: grid; place-items: center; width: 56px; height: 56px;
+	border-radius: 14px; background: #12bc8120; color: #14bd85;
+	font-size: 24px; margin-bottom: 24px;
+}
+.error { color: var(--text-red-color); }
+.card button:disabled { opacity: .75; cursor: wait; }
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
