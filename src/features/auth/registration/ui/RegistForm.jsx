@@ -20,26 +20,24 @@ const RegistrationForm = () => {
 	} = form
 	const [
 		registrationMutation,
-		{ isLoading: isRegistration },
+		{ isLoading: isRegistration, error },
 	] = useRegistrationMutation()
 	const navigate = useNavigate()
 
 	const submit = async userData => {
 		const { name, email, password, confirmPassword, privacyPolicy } = userData
 
-		const result = await registrationMutation({
+		const { data } = await registrationMutation({
 			fullName: name,
 			email,
 			password,
 			passwordConfirmation: confirmPassword,
 			termsAccepted: privacyPolicy,
-		}).unwrap()
+		})
 
-		if (result?.userId) {
+		if (data?.userId) {
 			navigate(frontRoutes.pages.authLayout.VerifyEmailPage.navigationPath, { state: { email } })
 		}
-
-		return result
 	}
 
 	return (
@@ -95,6 +93,13 @@ const RegistrationForm = () => {
 						error={errors.privacyPolicy?.message}
 						{...register('privacyPolicy')}
 					/>
+					{error && (
+						<p role="alert" style={{ color: 'var(--text-red-color)' }}>
+							{error.status === 'FETCH_ERROR'
+								? 'Cannot reach the server. Please try again in a moment.'
+								: error.data?.error?.message || 'Registration failed. Check your details and try again.'}
+						</p>
+					)}
 					<Button
 						fullWidth
 						notLineThrough
