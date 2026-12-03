@@ -11,7 +11,9 @@ import BottomFooter from '@/widgets/form/BottomFooter'
 import Checkbox from '@/widgets/form/Checkbox'
 import Input from '@/widgets/form/Input'
 import Button from '@/widgets/form/Button'
+import FormError from '@/widgets/form/Error'
 import Form from '@/widgets/form/Form'
+import stl from '@/widgets/form/Form/Form.module.scss'
 
 const LoginForm = () => {
 	const navigate = useNavigate()
@@ -22,11 +24,16 @@ const LoginForm = () => {
 		register,
 	} = form
 	const dispatch = useDispatch()
-	const [loginMutation, { isLoading: isLogging }] = useLoginMutation()
+	const [loginMutation, { isLoading: isLogging, error, reset }] = useLoginMutation()
+	const loginError = error?.status === 401
+		? error.data?.error?.message || 'Invalid email or password.'
+		: 'Unable to log in. Please try again.'
+	const clearLoginError = () => { if (error) reset() }
 
 	const submit = async userData => {
-		const { accessToken, refreshToken, ...user } =
-			await loginMutation(userData).unwrap()
+		const { data } = await loginMutation(userData)
+		if (!data) return
+		const { accessToken, refreshToken, ...user } = data
 		if (user?.userId) {
 			saveLoginToken(refreshToken, userData.rememberMe)
 			dispatch(setCredentials({ accessToken, user }))
@@ -60,22 +67,27 @@ const LoginForm = () => {
 						icon="--icon-email"
 						type="email"
 						error={errors.email?.message}
-						{...register('email')}
+						{...register('email', { onChange: clearLoginError })}
 					/>
 					<Input
 						label="Password"
 						icon="--icon-lock"
 						type="password"
 						error={errors.password?.message}
-						{...register('password')}
+						{...register('password', { onChange: clearLoginError })}
 					/>
-					<div className="form-line">
+					{error && <div role="alert"><FormError text={loginError} /></div>}
+					<div className={stl['form-line']}>
 						<Checkbox
 							notLineThrough
 							label="Remember me"
 							{...register('rememberMe')}
 						/>
-						<Link to={frontRoutes.pages.authLayout.ForgotPassPage.navigationPath}>Forgot password?</Link>
+						<Link
+							to={frontRoutes.pages.authLayout.ForgotPassPage.navigationPath}
+						>
+							Forgot password?
+						</Link>
 					</div>
 					<Button
 						fullWidth

@@ -9,7 +9,7 @@
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
-	gap: 10px;
+	gap: 8px;
 }
 .main h1 {
 	font-size: 28px;
@@ -41,6 +41,7 @@
 	background: #352956;
 }
 .nav > button:nth-last-child(2) {
+	background: #211b3c;
 	color: #ae9bff;
 	font-size: 12px;
 }
@@ -48,7 +49,10 @@
 	margin-left: auto;
 }
 .nav > div > button {
-	min-height: 36px;
+	min-height: 32px;
+	background: transparent;
+	border-color: transparent;
+	padding: 4px 2px;
 	font-weight: 600;
 }
 .card,
@@ -64,7 +68,7 @@
 	gap: 10px;
 	text-align: left;
 	position: relative;
-	padding: 16px 18px 16px 20px;
+	padding: 15px 16px;
 	border-left: 4px solid var(--tone);
 	transition: background-color 0.2s;
 }
@@ -103,10 +107,22 @@
 	color: var(--tone);
 	font-weight: 500;
 }
+.priority {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--tone);
+}
 .rest {
 	border-style: dashed;
-	padding: 10px 16px;
-	color: #929cb3;
+	border-radius: 7px;
+	min-height: 36px;
+	padding: 7px 16px;
+	flex-wrap: wrap;
+	gap: 4px 8px;
+	background: #151c2d;
+	color: #a0abc1;
+	span + span::before { content: '·'; margin-right: 8px; color: #748198; }
 }
 .allDay,
 .pending {
@@ -130,11 +146,6 @@
 	display: grid;
 	gap: 4px;
 	text-align: left;
-}
-.free {
-	color: #90c9b4;
-	background: #122222;
-	border-color: #2a4941;
 }
 .page:not(:has(.summary)) {
 	grid-template-columns: minmax(0, 1fr);

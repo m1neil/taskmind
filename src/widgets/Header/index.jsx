@@ -1,6 +1,5 @@
 import { useEffect,useRef } from 'react'
-import { Link } from 'react-router'
-import routes from '@/shared/config/routes/frontRoutes'
+import AccountMenu from '@/features/accountMenu'
 import s from './Header.module.scss'
 
 export default function Header({name,search,onSearch}) {
@@ -17,5 +16,5 @@ export default function Header({name,search,onSearch}) {
 	return <header className={s.header}><label className={s.search}><i className="--icon-search"/>
 		<input ref={input} type="search" aria-label="Search tasks and tags" placeholder="Search tasks and tags…" value={search} onChange={e=>onSearch(e.target.value)}/><kbd>⌘ K</kbd></label>
 		<button className={s.bell} disabled aria-label="Notifications unavailable" title="Notifications unavailable"><i className="--icon-bell"/></button>
-		<Link className={s.avatar} to={routes.pages.mainLayout.SettingsPage.navigationPath} aria-label="Account settings">{(name||'U')[0].toUpperCase()}</Link></header>
+		<AccountMenu triggerClass={s.avatar}>{(name||'U')[0].toUpperCase()}</AccountMenu></header>
 }

@@ -5,8 +5,10 @@ import { selectAuthUser } from '@/entities/session'
 import { chatApi } from '@/entities/assistant/api'
 import { useGetEventsQuery,useGetTasksQuery } from '@/entities/task'
 import Button from '@/widgets/form/Button'
+import Select from '@/widgets/form/Select'
 import EventDialog from '@/pages/CalendarPage/EventDialog'
 import TaskDialog from '@/widgets/Dashboard/TaskDialog'
+import { mentionedTasks, tasksByTitle } from './replyTasks'
 import s from './chat.module.scss'
 
 const zone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -17,10 +19,12 @@ const reason=e=>({409:'This proposal is out of date. Ask for a new preview.',429
 
 function Load({date,account}) {
 	const {currentData}=chatApi.useChatDayQuery({date,timeZone:zone(),account})
-	if(!currentData)return <Link to={`/planner?date=${date}`}>View plan · {date} →</Link>
-	const m=currentData.metrics
-	return <div className={s.load}><div><strong>Day load · {m.loadPercent}%</strong><small>{date} · {m.freeMinutes} min free</small>
-		<progress max="100" value={m.loadPercent}/></div><Link to={`/planner?date=${date}`}>View plan →</Link></div>
+	const m=currentData?.metrics
+	return <div className={s.load}><div className={s.meter}>
+		<strong><i className="--icon-sparkles" aria-hidden="true"/>Day load{m && ` — ${m.loadPercent}%`}</strong>
+		<small>{date}{m && ` · ${m.freeMinutes} min free`}</small>
+		{m && <progress aria-label="Day load" max="100" value={m.loadPercent}/>}
+	</div><Link to={`/planner?date=${date}`}>View plan →</Link></div>
 }
 
 function summaryDate(turn) {
@@ -28,6 +32,21 @@ function summaryDate(turn) {
 	const move=active.find(a=>a.kind==='move')
 	const dates=new Set(active.map(a=>a.data.date).filter(Boolean))
 	return move?.data.date??(dates.size===1?[...dates][0]:turn.planDate)
+}
+
+function Reply({turn,tasks,onOpen}) {
+	if(!tasks.length)return <p>{turn.reply}</p>
+	const russian=/[а-яё]/i.test(turn.reply)
+	return <div className={s.reply}>
+		<p>{turn.reply}</p>
+		<ul className={s.taskChips}>{tasks.map(task=><li key={task.id}>
+			<button type="button" aria-haspopup="dialog" style={{'--category':task.categoryName && task.categoryColor || '#919aab'}}
+				onClick={()=>onOpen({type:'task',id:task.id})}>
+				<strong>{task.title}</strong>
+				<small>{task.categoryName || (russian?'Без категории':'No category')}</small>
+			</button>
+		</li>)}</ul>
+	</div>
 }
 
 function Detail({target,close}) {
@@ -60,8 +79,9 @@ function Action({action,onOpen,onRefresh,refreshing,compact}) {
 		try { await operation.unwrap() } catch(e){setError(reason(e));setStale(e?.status===409)}
 	}
 	const applied=status==='applied'
+	const subtasks=kind==='add_subtasks'
 	return <div className={s.card} data-kind={kind}>
-		<small>{kind==='moveAll'?'Group schedule change':kind==='move'?'Schedule change':kind==='event'?'Calendar event':'Task'} · {applied?(d.batch||kind==='move'?'Applied':'Created'):status==='dismissed'?'Dismissed':stale?'Outdated':'Proposed'}</small>
+		<small>{subtasks?'Subtasks':kind==='moveAll'?'Group schedule change':kind==='move'?'Schedule change':kind==='event'?'Calendar event':'Task'} · {applied?(subtasks?'Added':d.batch||kind==='move'?'Applied':'Created'):status==='dismissed'?'Dismissed':stale?'Outdated':'Proposed'}</small>
 		<strong>{d.title}</strong>
 		{d.conflict&&<><span>Staying on {d.conflict.source} if only the tasks that fit are moved: {d.conflict.blocked.map(t=>t.title).join(', ')}</span>
 			{status==='proposed'&&!stale&&<div className={s.controls}>{d.options.map(o=><Button key={o.mode} type="button" border={option!==o.mode} aria-pressed={option===o.mode}
@@ -69,12 +89,12 @@ function Action({action,onOpen,onRefresh,refreshing,compact}) {
 		{d.receipt&&<><Link to={`/planner?date=${d.receipt.source}`}>View original day · {d.receipt.source} →</Link>
 			{d.receipt.events.length>0&&<span>Calendar events kept: {d.receipt.events.join(', ')}</span>}</>}
 		{batch?<><span>From {batch.source} · {batch.slots.length} tasks</span><BatchSchedule batch={batch} compact={compact}/></>:
-			d.conflict?null:
+			d.conflict||subtasks?null:
 			<span>{[d.from&&`From ${d.from} →`,d.date??'No deadline',d.allDay?'All day':d.start!=null&&range(d.start,d.end),d.minutes&&`${d.estimated?'≈ ':''}${d.minutes} min`,d.priority&&`${d.priority} priority`].filter(Boolean).join(' · ')}</span>}
 		{meeting&&<span>Meeting: {meeting.title} · {meeting.date} · {range(meeting.start,meeting.end)}</span>}
 		{d.subtasks&&d.subtasks.length>0&&<ul className={s.subtasks}>{d.subtasks.map((st,i)=><li key={i}>{st.title}</li>)}</ul>}
 		{status==='proposed'&&<div className={s.controls}>{stale?<Button text="New preview" disabled={refreshing} onClick={onRefresh}/>:
-			(!d.conflict||batch)&&<Button text={batch?`Move ${batch.slots.length} tasks`:kind==='move'?'Apply changes':`Create ${kind}`} disabled={app.isLoading||dis.isLoading} onClick={()=>run(apply({actionIds:[action.id],option}))}/>}
+			(!d.conflict||batch)&&<Button text={batch?`Move ${batch.slots.length} tasks`:subtasks?'Add subtasks':kind==='move'?'Apply changes':`Create ${kind}`} disabled={app.isLoading||dis.isLoading} onClick={()=>run(apply({actionIds:[action.id],option}))}/>}
 			<button disabled={app.isLoading||dis.isLoading} onClick={()=>run(dismiss(action.id))}>Dismiss</button></div>}
 		{applied&&<div className={s.controls}>{action.taskId&&<button onClick={()=>onOpen({type:'task',id:action.taskId})}>Open task →</button>}
 			{action.eventId&&<button onClick={()=>onOpen({type:'event',id:action.eventId,date:meeting?.date??d.date})}>Open event →</button>}</div>}
@@ -128,10 +148,10 @@ function ChatWorkspace({account,compact,inputRef}) {
 		}catch{setError('Could not delete chat. Please retry.')}
 	}
 	const switcher=<div className={s.threadBar}>
-		{threads.length>0&&<select aria-label="Choose chat" value={thread?.id??''} disabled={busy} onChange={e=>select(e.target.value)}>
-			{threads.map((t,i)=><option key={t.id} value={t.id}>{t.title==='New chat'?`New chat · ${threads.length-i}`:t.title}</option>)}</select>}
-		<button ref={thread?undefined:inputRef} onClick={add} disabled={busy||list.isLoading||list.isError}>+ New chat</button>
-		{thread&&<button onClick={()=>setConfirm(thread.id)} disabled={busy} aria-label="Delete selected chat">Delete</button>}
+		{threads.length>0&&<fieldset disabled={busy} className={s.threadSelect}><Select label="Choose chat" value={thread.id} onChange={select}
+			options={threads.map((t,i)=>({value:t.id,label:t.title==='New chat'?`New chat · ${threads.length-i}`:t.title}))}/></fieldset>}
+		<button className={s.newChat} ref={thread?undefined:inputRef} onClick={add} disabled={busy||list.isLoading||list.isError}>{creating.isLoading?'Creating…':'+ New chat'}</button>
+		{thread&&<button className={s.deleteChat} onClick={()=>setConfirm(thread.id)} disabled={busy} aria-label="Delete selected chat">{deleting.isLoading?'Deleting…':'Delete'}</button>}
 		{confirm===thread?.id&&confirm&&<div className={s.deletePrompt}>Delete “{thread.title}” and its messages? Created tasks and events will stay.
 			<div className={s.controls}><Button text="Delete chat" disabled={busy} onClick={discard}/><button disabled={busy} onClick={()=>setConfirm(null)}>Cancel</button></div></div>}
 		{error&&<small role="alert">{error}</small>}
@@ -149,14 +169,19 @@ function Conversation({account,threadId,compact,inputRef,switcher}) {
 	const [send,request]=chatApi.useSendMessageMutation({fixedCacheKey:`chat:${account}:${threadId}`})
 	const key=`taskmind.chat.${account}.${threadId}`,store=sessionStorage
 	const [text,setText]=useState(()=>store.getItem(`${key}.draft`)??'')
-	const [pending,setPending]=useState(()=>JSON.parse(store.getItem(key)??'null'))
+	const [pending,setPending]=useState(()=>{
+		try {const body=JSON.parse(store.getItem(key));return body?.clientMessageId && typeof body.text==='string'?body:null}
+		catch {return null}
+	})
 	const [detail,setDetail]=useState(null)
 	const feed=useRef(null),bottom=useRef(true),anchor=useRef(null)
 	const pages=history.currentData?.pages
 	const turns=pages?.slice().reverse().flatMap(p=>p.messages)??[]
 	const latest=turns.at(-1)
+	const {data:tasks=[]}=useGetTasksQuery(undefined,{skip:!turns.length})
+	const titleIndex=tasksByTitle(tasks)
 	const firstId=turns[0]?.id
-	const waiting=pending&&!turns.some(t=>t.clientMessageId===pending.clientMessageId)
+	const waiting=pages&&pending&&!turns.some(t=>t.clientMessageId===pending.clientMessageId)
 	useLayoutEffect(()=>{
 		const el=feed.current
 		if(anchor.current && firstId!==anchor.current.id){
@@ -164,14 +189,15 @@ function Conversation({account,threadId,compact,inputRef,switcher}) {
 		}else if(bottom.current)el.scrollTop=el.scrollHeight
 	},[turns.length,firstId,latest?.id,waiting,request.isLoading])
 	function draft(value){setText(value);store.setItem(`${key}.draft`,value)}
-	async function submit(body) {
+	async function submit(body,clearDraft=false) {
 		bottom.current=true
-		store.setItem(key,JSON.stringify(body));setPending(body);draft('')
+		store.setItem(key,JSON.stringify(body));setPending(body);if(clearDraft)draft('')
 		try { await send({account,body:{...body,threadId}}).unwrap();store.removeItem(key);setPending(null) } catch { /* Retry reuses clientMessageId. */ }
 	}
+	const canSend=text.trim()&&text.length<=2000&&!waiting&&!request.isLoading&&Boolean(pages)
 	function start(e){
 		e.preventDefault()
-		if(text.trim()&&!waiting&&!request.isLoading)submit({clientMessageId:crypto.randomUUID(),text:text.trim(),date:selected,timeZone:zone(),replyTo:latest?.id})
+		if(canSend)submit({clientMessageId:crypto.randomUUID(),text:text.trim(),date:selected,timeZone:zone(),replyTo:latest?.id},true)
 	}
 	return <section className={`${s.chat} ${compact?s.compact:''}`} aria-label="AI Assistant">
 		<header className={s.header}><i className="--icon-sparkles"/><div><strong>AI Assistant</strong><small>{selected?`Planning for ${selected}`:'Powered by TaskMind AI'}</small></div>
@@ -182,21 +208,25 @@ function Conversation({account,threadId,compact,inputRef,switcher}) {
 			{history.isError&&<p role="alert">Could not load chat. <button onClick={history.refetch}>Retry</button></p>}
 			{history.isLoading&&<p role="status">Loading conversation…</p>}
 			{pages&&!history.hasNextPage&&<div className={s.bot}><small>TaskMind AI</small><p>Hello! Tell me what you need to accomplish. I can help you plan tasks, meetings, and your day.</p></div>}
-			{turns.map(t=><div className={s.turn} key={t.id}>
+			{turns.map(t=>{
+				const linked=tasks.filter(task=>t.actions.some(a=>a.status==='applied'&&a.kind==='task'&&a.taskId===task.id))
+				const chips=[...new Set([...linked,...mentionedTasks(t.reply,titleIndex)])]
+				const actions=t.actions.filter(a=>!(a.kind==='task'&&a.status==='applied'&&linked.some(task=>task.id===a.taskId)))
+				return <div className={s.turn} key={t.id}>
 				<div className={s.user}><small>You</small><p>{t.text}</p></div>
-				<div className={s.bot}><small>TaskMind AI</small><p>{t.reply}</p>
-					{t.actions.length>0&&<TurnActions turn={t} latest={latest.id===t.id} onOpen={setDetail} compact={compact}
+				<div className={s.bot}><small>TaskMind AI</small><Reply turn={t} tasks={chips} onOpen={setDetail}/>
+					{actions.length>0&&<TurnActions turn={{...t,actions}} latest={latest.id===t.id} onOpen={setDetail} compact={compact}
 						refreshing={waiting||request.isLoading} onRefresh={()=>submit({clientMessageId:crypto.randomUUID(),text:t.text,date:t.planDate,timeZone:t.timeZone})}/>}</div>
 				{latest.id===t.id&&<Load account={account} date={summaryDate(t)}/>}
-			</div>)}
+			</div>})}
 			{waiting&&<><div className={s.user}><small>You</small><p>{pending.text}</p></div>
-				{request.isLoading?<p role="status">TaskMind AI is thinking…</p>:<div role="alert">{reason(request.error)} <button onClick={()=>submit(pending)}>Retry</button>
-					<button onClick={()=>{draft(pending.text);store.removeItem(key);setPending(null)}}>Edit</button></div>}</>}
+				{request.isLoading?<p role="status">TaskMind AI is thinking…</p>:<div role="alert">{reason(request.error)} <div className={s.controls}><button onClick={()=>submit(pending)}>Retry</button>
+					<button disabled={Boolean(text)&&pending.text.length+text.length+1>2000} onClick={()=>{draft([pending.text,text].filter(Boolean).join('\n'));store.removeItem(key);setPending(null)}}>Edit</button></div></div>}</>}
 		</div>
 		{detail&&<Detail target={detail} close={()=>setDetail(null)}/>}
 		<form className={s.composer} onSubmit={start}><textarea rows="1" aria-label="Message AI Assistant" ref={inputRef} maxLength={2000} value={text}
 			placeholder="Ask AI to add tasks or plan your day…" onChange={e=>draft(e.target.value)}
 			onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form.requestSubmit()}}}/>
-			<button className="--icon-send" aria-label="Send message" disabled={!text.trim()||waiting||request.isLoading||!pages}/></form>
+			<button className="--icon-send" aria-label="Send message" disabled={!canSend}/></form>
 	</section>
 }

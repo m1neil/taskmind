@@ -24,6 +24,7 @@
 		background-color: rgba(11, 16, 32, 1);
 		color: transparent;
 		line-height: 0.9;
+		translate: 0 1.5px;
 		transition:
 			background-color 0.3s,
 			border-color 0.3s;
@@ -73,5 +74,8 @@
 		width: 1px;
 		height: 1px;
 	}
-	&:has(input:focus-visible)::before { outline: 2px solid var(--accent-color); outline-offset: 2px; }
+	&:has(input:focus-visible)::before {
+		outline: 2px solid var(--accent-color);
+		outline-offset: 2px;
+	}
 }

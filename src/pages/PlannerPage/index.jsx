@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useGetProfileQuery } from '@/entities/profile/api/profileApi'
 import { useGetEventsQuery, useGetTasksQuery } from '@/entities/task'
@@ -10,11 +10,28 @@ import TaskDialog from '@/widgets/Dashboard/TaskDialog'
 import EventDialog from '@/pages/CalendarPage/EventDialog'
 import s from './PlannerPage.module.scss'
 import { AssistantDialog, EstimateDialog } from './PlannerDialogs'
+import { Modal } from '@/pages/CalendarPage/EventDialog'
+import ChangeCard from './ChangeCard'
+import { comparePlans } from './schedulePreview'
+import chat from './Rescheduling.module.scss'
 
 const duration = n => n < 60 ? `${n} min` : `${Math.floor(n/60)} h${n%60 ? ` ${n%60} min` : ''}`
 const time = n => `${Math.floor(n/60)%12||12}:${String(n%60).padStart(2,'0')} ${n<720?'AM':'PM'}`
 const colors = {High:'#ff626e',Medium:'#ffa451',Low:'#37c5d9'}
 const byId = items => new Map(items.map(item=>[item.id,item]))
+
+function Priority({value}) {
+	return <b className={s.priority}><i className="--icon-flag" aria-hidden="true"/>{value} Priority</b>
+}
+
+function Interval({block,range}) {
+	const pause=block.kind==='break'
+	return <div className={s.rest}>
+		{pause ? <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 9h13v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM16 10h2a3 3 0 0 1 0 6h-2M6 3v3m4-3v3m4-3v3"/></svg>
+			: <i className="--icon-clock" aria-hidden="true"/>}
+		<span>{pause?'Break':'Free time'}</span><span>{range}</span><span>{duration(block.end-block.start)}</span>
+	</div>
+}
 
 function LoadingCards({summary = false}) {
 	return <div className={s.skeleton} role="status" aria-label={summary?'Loading day summary':'Loading schedule'}>
@@ -30,8 +47,7 @@ function Schedule({ plan, tasks, events, open }) {
 		{!plan.blocks.length && <p className={s.notice}>{plan.metrics.capacity ? 'No tasks or timed events scheduled.' : 'No working time remains on this day.'}</p>}
 		{timeline.map(b=>{
 			const range = `${time(b.start)} – ${time(b.end)}`
-			if (b.kind==='free') return <div className={`${s.rest} ${s.free}`} key={`free:${b.start}`}><i className="--icon-clock"/> Free window · {range} · {duration(b.end-b.start)}</div>
-			if (b.kind==='break') return <div className={s.rest} key={`break:${b.start}`}><i className="--icon-clock"/> Break · {range} · {duration(b.end-b.start)}</div>
+			if (b.kind==='free'||b.kind==='break') return <Interval key={`${b.kind}:${b.start}`} block={b} range={range}/>
 			const isTask = b.kind==='task', item = (isTask?tasks:events).get(b.id)
 			const priority = isTask && priorityOf(item)
 			const color = isTask ? colors[priority] : item.color
@@ -39,7 +55,7 @@ function Schedule({ plan, tasks, events, open }) {
 				<span className={s.top}><time>{range}</time><i/><small>{isTask ? item.categoryName || 'Task' : 'Calendar event'}</small></span>
 				<strong>{item.title}</strong>
 				<span className={s.meta}><i className="--icon-clock"/> {duration(b.end-b.start)}{b.estimated?' (estimated)':''}
-					<b>{isTask ? `${priority} priority` : b.conflict ? 'Overlapping event' : 'Fixed time'}</b></span>
+					{isTask ? <Priority value={priority}/> : <b>{b.conflict ? 'Overlapping event' : 'Fixed time'}</b>}</span>
 			</button>
 		})}
 		{plan.unscheduled.length>0 && <section className={s.pending}><h2>Unscheduled · {plan.unscheduled.length}</h2>
@@ -63,7 +79,7 @@ function Summary({ plan, today, busy, replan, ask }) {
 			{plan.blocks.some(b=>b.conflict) && <p>Some events overlap. Their shared time is counted only once.</p>}
 			{plan.unscheduled.length>0 && <p>{plan.unscheduled.length} {plan.unscheduled.length===1?'task needs':'tasks need'} another window.</p>}
 		</>}</section>
-		<Button className={s.replan} icon="--icon-rotate-cw" text="Replan day" disabled={busy} onClick={replan}/>
+		<Button className={s.replan} icon="--icon-rotate-cw" text="Replan day" disabled={!plan||busy} onClick={replan}/>
 		<Button border icon="--icon-sparkles" text="Ask assistant" disabled={!plan || busy} onClick={ask}/>
 	</aside>
 }
@@ -75,6 +91,12 @@ export default function PlannerPage() {
 	const parsed = new Date(`${raw}T12:00:00`)
 	const date = raw && dayKey(parsed)===raw ? parsed : now
 	const [dialog,setDialog] = useState(null), drafts = useRef(new Map())
+	const [notice,setNotice] = useState('')
+	useEffect(()=>{
+		if(!notice)return
+		const timer=setTimeout(()=>setNotice(''),6000)
+		return ()=>clearTimeout(timer)
+	},[notice])
 	const key = dayKey(date)
 	const past = key < dayKey(now)
 	// One cached range supports day-to-day navigation without a network round trip.
@@ -90,12 +112,39 @@ export default function PlannerPage() {
 	const user = profile.data
 	const validHours = user?.workingHoursStart && user?.workingHoursEnd && user.workingHoursEnd>user.workingHoursStart
 	const loading = !error && (!dayEvents || !tasks.data || (!past && !user))
-	const plan = !past && !error && validHours && tasks.data && dayEvents ? buildDayPlan({date:key,now,
-		workingHoursStart:user.workingHoursStart, workingHoursEnd:user.workingHoursEnd,tasks:tasks.data, events:dayEvents}) : null
+	const inputs = !past && !error && validHours && tasks.data && dayEvents ? {date:key,now,
+		workingHoursStart:user.workingHoursStart, workingHoursEnd:user.workingHoursEnd,tasks:tasks.data, events:dayEvents} : null
+	const storageKey=`taskmind.dayPlan.${user?.id??user?.userId??user?.email}.${key}`
+	const version=inputs && JSON.stringify([user.workingHoursStart,user.workingHoursEnd,datedTasks.map(t=>[t.id,t.status,t.priority,t.plannedDate,t.plannedStart,t.dueAt,t.estimatedTimeMinutes]),dayEvents.map(e=>[e.id,e.isAllDay,e.startTime,e.endTime])])
+	const [accepted,setAccepted]=useState(null)
+	let saved=accepted?.key===storageKey?accepted:null
+	if(!saved && inputs){try {saved=JSON.parse(sessionStorage.getItem(storageKey))}catch{/* Storage unavailable */}}
+	const plan = inputs && (saved?.version===version?saved.plan:buildDayPlan(inputs))
 	const taskMap = byId(tasks.data??[]), eventMap = byId(dayEvents??[])
 	const open = (kind,id)=>setDialog({kind,id,item:(kind==='event'?eventMap:taskMap).get(id),resume:drafts.current.get(id)})
-	function select(d) { setParams(prev=>{prev.set('date',dayKey(d));return prev}); setNow(new Date()) }
-	function replan() { setNow(new Date()); queries.forEach(q=>q.refetch()) }
+	function select(d) { setParams(prev=>{prev.set('date',dayKey(d));return prev}); setNow(new Date());setNotice('');setDialog(null) }
+	function saveDay(next){
+		const record={key:storageKey,version,plan:next}
+		setAccepted(record)
+		try{sessionStorage.setItem(storageKey,JSON.stringify(record))}catch{/* Keep the current view in memory. */}
+	}
+	function accept(next,count){
+		saveDay(next)
+		setDialog(null);setNotice(`Applied ${count} schedule ${count===1?'change':'changes'}.`)
+		// Pull the saved server state so later navigation cannot show stale cards.
+		queries.forEach(q=>q.refetch())
+	}
+	function replan() {
+		const next=buildDayPlan({...inputs,now:new Date()})
+		const preview=comparePlans(plan,next,taskMap,eventMap)
+		if(!preview.rows.length && preview.before===preview.after){saveDay(next);setNotice('Your schedule is already up to date.');return}
+		setDialog({kind:'replan',preview,next,version})
+	}
+	function project({slot,meeting}){
+		const clock=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`
+		return buildDayPlan({...inputs,tasks:inputs.tasks.map(t=>slot?.taskId===t.id?{...t,plannedDate:slot.date,plannedStart:clock(slot.start),estimatedTimeMinutes:slot.end-slot.start}:t),
+			events:meeting?[...inputs.events,{...meeting,id:'preview-meeting',startTime:clock(meeting.start),endTime:clock(meeting.end)}]:inputs.events})
+	}
 	return <div className={s.page}><section className={s.main}>
 		<header><h1>Planner</h1><p>{past?'Task deadlines and calendar events':'Your suggested schedule for the day'}</p></header>
 		<nav className={s.nav} aria-label="Planning date"><button aria-label="Previous day" onClick={()=>select(shiftDay(date,-1))}>‹</button>
@@ -103,17 +152,22 @@ export default function PlannerPage() {
 				triggerText={date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})}
 				onChange={value=>select(new Date(`${value}T12:00:00`))}/>
 			<button onClick={()=>select(new Date())}>Today</button><button aria-label="Next day" onClick={()=>select(shiftDay(date,1))}>›</button></nav>
-		{error ? <p role="alert">Could not load your schedule. <button onClick={replan}>Retry</button></p> :
+		{notice&&<p className={s.notice} role="status">{notice}</p>}
+		{error ? <p role="alert">Could not load your schedule. <button onClick={()=>queries.forEach(q=>q.refetch())}>Retry</button></p> :
 			loading ? <LoadingCards/> : past ? <><p className={s.notice}>No saved schedule for this date.</p>
 				{dayTasks.map(t=><button key={t.id} className={s.card} style={{'--tone':colors[priorityOf(t)]}} onClick={()=>open('task',t.id)}>
-						<span>{t.plannedStart ? `Planned · ${t.plannedStart.slice(0,5)}` : 'Task deadline'} · {priorityOf(t)} priority</span><strong>{t.title}</strong></button>)}
+						<span className={s.meta}>{t.plannedStart ? `Planned · ${t.plannedStart.slice(0,5)}` : 'Task deadline'} <Priority value={priorityOf(t)}/></span><strong>{t.title}</strong></button>)}
 				{!dayTasks.length && !dayEvents.length && <p>No task deadlines or calendar events.</p>}
 				{[...dayEvents].sort((a,b)=>(a.startTime??'').localeCompare(b.startTime??'')).map(e=><button className={s.card} style={{'--tone':e.color}} key={e.id} onClick={()=>open('event',e.id)}>
 						<span>{e.isAllDay?'All day':`${e.startTime.slice(0,5)} – ${e.endTime.slice(0,5)}`}</span><strong>{e.title}</strong></button>)}</> :
 			user && !validHours ? <p className={s.notice}>Set a working day with an end time after its start in your profile.</p> :
 			plan && <Schedule {...{plan,open}} tasks={taskMap} events={eventMap}/>}
 	</section>{!past && (loading ? <aside className={s.summary}><LoadingCards summary/></aside> : <Summary plan={plan} today={key===dayKey(now)} busy={busy} replan={replan} ask={()=>setDialog({kind:'assistant'})}/>)}
-		{dialog?.kind==='assistant' && <AssistantDialog date={key} tasks={taskMap} onApplied={d=>{select(new Date(`${d}T12:00:00`));setDialog(null)}} onClose={()=>setDialog(null)}/>}
+		{dialog?.kind==='replan' && <Modal title="Rescheduling" onClose={()=>setDialog(null)}>
+			<div className={chat.previewScroll}><ChangeCard preview={dialog.preview} status={dialog.version!==version?'Schedule changed. Close and replan again.':null}
+				onApply={()=>accept(dialog.next,dialog.preview.rows.length)} onDiscard={()=>setDialog(null)}/></div></Modal>}
+		{dialog?.kind==='assistant' && plan && <AssistantDialog key={key} date={key} tasks={taskMap} events={eventMap} plan={plan} project={project} accept={accept}
+			onApplied={(d,count)=>{select(new Date(`${d}T12:00:00`));setNotice(`Applied ${count} schedule ${count===1?'change':'changes'}.`)}} onClose={()=>setDialog(null)}/>}
 		{dialog?.kind==='estimate' && <EstimateDialog task={taskMap.get(dialog.id)??dialog.item} onClose={()=>setDialog(null)}/>}
 		{(dialog?.kind==='task'||dialog?.kind==='breakdown') && <TaskDialog task={taskMap.get(dialog.id)??dialog.item} resume={dialog.kind==='breakdown'?{...dialog.resume,edit:true,ai:true}:dialog.resume} onClose={snapshot=>{
 			if(snapshot) drafts.current.set(dialog.id,snapshot); else drafts.current.delete(dialog.id)

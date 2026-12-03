@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import ChangeCard from './ChangeCard'
+import { comparePlans, fromDayDto, slotLabel } from './schedulePreview'
+import chat from './Rescheduling.module.scss'
 import { Link } from 'react-router'
 import { baseApi } from '@/shared/api/baseApi'
 import { useUpdateTaskMutation } from '@/entities/task'
@@ -82,17 +85,9 @@ export function EstimateDialog({ task, onClose }) {
 	)
 }
 
-const interval = slot =>
-	slot
-		? [slot.startMinute, slot.endMinute]
-				.map(n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`)
-				.join(' – ')
-		: 'Unscheduled'
-const slotTime = n =>
-	`${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`
-export function AssistantDialog({ date, tasks, onApplied, onClose }) {
+export function AssistantDialog({ date, tasks, events, plan, project, accept, onApplied, onClose }) {
 	const [instruction, setInstruction] = useState(''),
-		[reply, setReply] = useState(null),
+		[messages, setMessages] = useState([]),
 		[error, setError] = useState('')
 	const [getDay, day] = api.useLazyPlannerDayQuery(),
 		[ask, request] = api.useAskPlannerMutation()
@@ -103,14 +98,23 @@ export function AssistantDialog({ date, tasks, onApplied, onClose }) {
 		request.isLoading ||
 		previewState.isLoading ||
 		applyState.isLoading
-	const proposal = reply?.proposal
-	async function confirm() {
+	const feed = useRef(null)
+	useEffect(()=>{if(feed.current)feed.current.scrollTop=feed.current.scrollHeight},[messages,busy,error])
+	const append = message => setMessages(prev=>[...prev,message])
+	const mark = status => setMessages(prev=>prev.map((m,i)=>i===prev.length-1?{...m,status}:m))
+	async function confirm(message) {
 		setError('')
 		try {
-			await apply(proposal).unwrap()
-			onApplied(proposal.slot?.date ?? proposal.meeting.date)
+			if(message.proposal) {
+				await apply(message.proposal).unwrap()
+				onApplied(message.proposal.slot?.date ?? message.proposal.meeting.date,message.preview.rows.length)
+			} else {
+				const day=await getDay({date,timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone},false).unwrap()
+				if(day.planVersion!==message.version) throw {status:409}
+				accept(message.next,message.preview.rows.length)
+			}
 		} catch (e) {
-			setReply(null)
+			if(e.status===409)mark('Outdated')
 			setError(
 				e.status === 409
 					? 'The task or time slot changed. Preview the request again.'
@@ -118,37 +122,72 @@ export function AssistantDialog({ date, tasks, onApplied, onClose }) {
 			)
 		}
 	}
-	async function submit(e) {
-		e.preventDefault()
+	async function submit(text) {
+		if(busy)return
 		setError('')
-		setReply(null)
+		setInstruction('')
+		append({user:true,text:text || 'Analyze this day'})
 		const params = {
 			date,
 			timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
 		}
+		const last=messages.at(-1)
+		const context=last?.clarify ? `${last.instruction}\nAssistant: ${last.text}\n` : ''
+		const instructionForApi=text ? context.slice(0,1000-text.length)+text : ''
 		try {
-			if (instruction.trim()) {
+			if (text) {
 				const result = await preview({
 					...params,
-					instruction: instruction.trim(),
+					instruction: instructionForApi,
 				}).unwrap()
 				if (result.outcome !== 'other') {
-					setReply(result)
+					if(result.proposal){
+						const next=project(result.proposal)
+						const diff=comparePlans(plan,next,tasks,events)
+						const slot=result.proposal.slot
+						const meeting=result.proposal.meeting
+						if(meeting){
+							diff.rows=diff.rows.filter(r=>r.key!=='event:preview-meeting')
+							diff.rows.unshift({key:'meeting',title:meeting.title,from:'Not scheduled',to:slotLabel(meeting.date,meeting)})
+						}
+						if(slot){
+							const key=`task:${slot.taskId}`
+							const original=plan.blocks.find(b=>b.kind==='task'&&b.id===slot.taskId)
+							let from=slotLabel(date,original)
+							const task=tasks.get(slot.taskId)
+							const source=task?.plannedDate??task?.dueAt?.slice(0,10)
+							if(!original&&source&&source!==date){
+								const sourceDay=await getDay({...params,date:source},false).unwrap()
+								const old=sourceDay.blocks.find(b=>b.kind==='task'&&b.sourceId===slot.taskId)
+								from=slotLabel(source,old&&{start:old.startMinute,end:old.endMinute})
+							}
+							diff.rows=diff.rows.filter(r=>r.key!==key)
+							if(from!==slotLabel(slot.date,slot))diff.rows.unshift({key,title:slot.title,from,to:slotLabel(slot.date,slot)})
+						}
+						append({text:result.summary||(diff.rows.length?'Review the proposed schedule.':'Your schedule is already up to date.'),preview:diff.rows.length?diff:null,proposal:result.proposal})
+					}else append({text:result.summary||'No schedule changes.',clarify:result.outcome==='clarify',instruction:instructionForApi})
 					return
 				}
 			}
 			const { planVersion } = await getDay(params, false).unwrap()
 			if (!planVersion) throw { status: 503 }
-			const locale = /[а-яё]/i.test(instruction) ? 'ru' : 'en'
+			const locale = /[а-яё]/i.test(text) ? 'ru' : 'en'
 			const result = await ask({
 				...params,
 				planVersion,
-				mode: instruction.trim() ? 'suggest' : 'analyze',
-				instruction: instruction.trim(),
+				mode: text ? 'suggest' : 'analyze',
+				instruction: instructionForApi,
 				locale,
 			}).unwrap()
-			setReply(result)
+			const next=result.proposedPlan && fromDayDto(result.proposedPlan)
+			if(next && (next.blocks.some(b=>b.kind==='task'?!tasks.has(b.id):b.kind==='event'&&!events.has(b.id)) ||
+				next.allDay.some(id=>!events.has(id)) || next.unscheduled.some(t=>!tasks.has(t.id)))) throw {status:409}
+			const diff=next && comparePlans(plan,next,tasks,events)
+			if(diff)for(const row of diff.rows)row.reason=result.changes?.find(c=>row.key===`task:${c.taskId}`)?.reason
+			append({text:result.summary,insights:result.insights,preview:diff?.rows.length?diff:null,next,version:result.basePlanVersion})
 		} catch (failure) {
+			// Keep the failed request editable, without overwriting the next draft.
+			setInstruction(draft=>draft || text)
 			setError(
 				failure.status === 409
 					? 'Your schedule changed. Try again to use the latest plan.'
@@ -164,113 +203,31 @@ export function AssistantDialog({ date, tasks, onApplied, onClose }) {
 	}
 	return (
 		<Modal
-			title="Ask assistant"
+			title="Rescheduling assistant"
 			onClose={onClose}
 			busy={applyState.isLoading}
 		>
-			<form
-				className={s.dialogBody}
-				onSubmit={submit}
-			>
-				<label>
-					Planning request · {date}
-					<textarea
-						disabled={busy}
-						maxLength={1000}
-						value={instruction}
-						onChange={e => {
-							setInstruction(e.target.value)
-							setReply(null)
-							setError('')
-						}}
-						placeholder="Move a task to tomorrow at 16:00, or leave blank to analyze the day…"
-					/>
-				</label>
-				<small>
-					Preview a change, then apply it to your planner. Task deadlines stay
-					unchanged.
-				</small>
-				<Link to={`/assistant?date=${date}`}>
-					Open full chat for this day →
-				</Link>
-				{error && <p role="alert">{error}</p>}
-				{proposal && (
-					<section aria-live="polite">
-						<h3>Schedule preview</h3>
-						{[proposal.meeting, proposal.slot]
-							.filter(Boolean)
-							.map((item, i) => (
-								<p key={i}>
-									<strong>{item.title}</strong> · {item.date} ·{' '}
-									{slotTime(item.start)}–{slotTime(item.end)}
-								</p>
-							))}
-					</section>
-				)}
-				{reply && !proposal && (
-					<section aria-live="polite">
-						<h3>
-							{reply.outcome === 'clarify'
-								? 'Planning request'
-								: reply.outcome === 'proposal'
-									? 'Suggested changes'
-									: reply.outcome === 'no_change'
-										? 'No changes suggested'
-										: 'Plan analysis'}
-						</h3>
-						<p>{reply.summary}</p>
-						{!!reply.insights?.length && (
-							<details open={reply.outcome === 'analysis'}>
-								<summary>Day details ({reply.insights.length})</summary>
-								{reply.insights.map((i, n) => (
-									<p key={n}>{i.message}</p>
-								))}
-							</details>
-						)}
-						{reply.changes?.map(c => (
-							<p key={c.taskId}>
-								<strong>{tasks.get(c.taskId)?.title ?? 'Task'}</strong>:{' '}
-								{interval(c.from)} → {interval(c.to)}. {c.reason}
-							</p>
-						))}
-						{reply.proposedPlan?.metrics && (
-							<p>
-								Proposed load: {reply.proposedPlan.metrics.loadPercent}% ·{' '}
-								{reply.proposedPlan.metrics.freeMinutes} min free
-							</p>
-						)}
-					</section>
-				)}
-				<footer>
-					<Button
-						border
-						type="button"
-						text="Close"
-						disabled={applyState.isLoading}
-						onClick={onClose}
-					/>
-					{proposal ? (
-						<Button
-							type="button"
-							disabled={busy}
-							text={busy ? 'Saving…' : 'Apply changes'}
-							onClick={confirm}
-						/>
-					) : (
-						<Button
-							type="submit"
-							disabled={busy}
-							text={
-								busy
-									? 'Requesting…'
-									: instruction.trim()
-										? 'Preview changes'
-										: 'Analyze day'
-							}
-						/>
-					)}
-				</footer>
-			</form>
+			<div className={chat.workspace}>
+				<small>Planning for {date} · <Link to={`/assistant?date=${date}`}>Full chat ↗</Link></small>
+				<div className={chat.history} ref={feed} role="log" aria-label="Planning conversation">
+					<div className={chat.message}><small>TaskMind AI</small>Which task would you like to move, and when?
+						<button className={chat.hint} disabled={busy} onClick={()=>submit('')}>Analyze this day →</button></div>
+					{messages.map((m,i)=><div className={chat.message} data-user={Boolean(m.user)} key={i}>
+						<small>{m.user?'You':'TaskMind AI'}</small>{m.text}
+						{!!m.insights?.length&&<details><summary>Day details</summary>{m.insights.map((v,k)=><p key={k}>{v.message}</p>)}</details>}
+						{m.preview&&<ChangeCard preview={m.preview} busy={busy} status={m.status||(i!==messages.length-1?'Earlier preview':null)}
+							onApply={()=>confirm(m)} onDiscard={()=>mark('Discarded')}/>}
+					</div>)}
+					{busy&&<small role="status">{applyState.isLoading?'Applying changes…':'Analyzing your schedule…'}</small>}
+					{error&&<small role="alert">{error}</small>}
+				</div>
+				<form className={chat.compose} onSubmit={e=>{e.preventDefault();if(instruction.trim())submit(instruction.trim())}}>
+					<textarea aria-label="Planning request" rows={2} maxLength={1000} value={instruction}
+						onChange={e=>setInstruction(e.target.value)} placeholder="Move Design review to tomorrow at 16:00…"
+						onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();e.currentTarget.form.requestSubmit()}}}/>
+					<Button text="Send" type="submit" disabled={!instruction.trim()||busy}/>
+				</form>
+			</div>
 		</Modal>
 	)
 }

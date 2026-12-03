@@ -4,6 +4,14 @@ import apiRoutes from '@/shared/config/routes/apiRoutes'
 // а фонове відновлення сесії при старті застосунку та в route-guard'і.
 export const sessionApi = baseApi.injectEndpoints({
 	endpoints: build => ({
+		signOut: build.mutation({
+			query: refreshToken => ({
+				url: apiRoutes.auth.logout,
+				method: 'POST',
+				body: { refreshToken },
+				timeout: 5000,
+			}),
+		}),
 		refresh: build.mutation({
 			query: refreshToken => ({
 				url: apiRoutes.auth.refresh,

@@ -1,36 +1,161 @@
-.chat {height:100dvh;min-width:0;display:flex;flex-direction:column;color:var(--text-color,#e7eafa);background:#0b1020}
-.header,.composer,.load,.controls {display:flex;align-items:center;gap:12px}
-.header,.composer {flex-shrink:0;background:#101626;padding:14px clamp(16px,3vw,40px);border-block-end:1px solid #ffffff10}
-.header i {padding:10px;background:#7860ff20;color:#aa93ff;border-radius:10px}
-.header strong,.header small,.load small {display:block}
-.chat small,.cards span {color:#aab2c7;font-size:12px}
-.header a,.status {margin-left:auto;font-size:12px;color:#bbaeff}
-.status {padding:4px 9px;border-radius:12px;background:#ffffff0c}
-.feed {min-height:0;flex:1;overflow:auto;display:flex;align-items:flex-start;flex-direction:column;gap:20px;padding:24px clamp(16px,3vw,40px);scrollbar-width:thin;overflow-anchor:none}
-.turn {display:grid;gap:20px;width:100%}
-.bot,.user {max-width:min(90%,800px);min-width:0;overflow-wrap:anywhere}
-.user {align-self:flex-end;justify-self:end;text-align:right}
-.bot>small,.user>small {display:block;margin-bottom:6px}
-.bot p,.user p {padding:12px 15px;line-height:1.5;white-space:pre-wrap;text-align:left;background:#181f31;border-radius:0 12px 12px;border-left:3px solid #8565ff}
-.user p {background:#25213e;border:1px solid #7863cd;border-radius:12px 0 12px 12px}
-.cards {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.actionGroup {border:0;min-width:0;padding:0;margin:0}
-.bulk {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
-.card {display:grid;align-content:start;gap:7px;padding:12px;border:1px solid #554971;border-radius:10px;background:#151c2d}
-.card[data-kind=event]{border-color:#376677}
-.controls {flex-wrap:wrap;font-size:12px}
-.subtasks {margin:6px 0 0;padding-left:18px;font-size:12px;color:#aab2c7;list-style:disc}
-.subtasks li {margin:2px 0}
-.chat button:focus-visible,.chat a:focus-visible,.chat textarea:focus-visible {outline:2px solid #ad98ff;outline-offset:2px}
-.load {padding:14px;border:1px solid #ffffff12;border-radius:10px;background:#151d2f}.load div{flex:1}.load progress{width:100%;height:6px;accent-color:#8267ec}.load a,.older,.controls button:last-child {color:#baaaff}
-.composer {border-block:1px solid #ffffff10;padding-block:16px}
-.composer textarea {flex:1;min-width:0;resize:vertical;max-height:120px;background:#181f31;color:inherit;padding:12px;border:1px solid #ffffff15;border-radius:10px}
-.composer>button {border-radius:10px;padding:13px;background:var(--accent-color,#7855ff);color:white}.composer>button:disabled{opacity:.5}
-.compact {position:sticky;top:0;border-left:1px solid #ffffff12}
-.threadBar {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px clamp(16px,3vw,40px);border-bottom:1px solid #ffffff10}
-.threadBar select,.threadBar>button {padding:7px 10px;background:#1b2338;color:inherit;border-radius:7px}
-.threadBar select {max-width:min(100%,380px);min-width:0}
-.threadBar>button[aria-label]:hover {color:#ff8086}
-.deletePrompt {width:100%;display:grid;gap:8px;font-size:14px;overflow-wrap:anywhere}
-.compact .threadBar {padding:10px 14px}.compact .threadBar select {width:100%}
-.compact .feed,.compact .composer,.compact .header {padding:14px}.compact .bot,.compact .user {max-width:100%}.compact .card {width:100%}
+.chat {
+	--accent: var(--accent-color, #6c4dff);
+	--panel: #161d2f;
+	--edge: #ffffff12;
+	--muted: #a5aec3;
+	--gutter: clamp(16px, 3vw, 40px);
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	height: 100dvh;
+	color: var(--text-color, #e7eafa);
+	background: #0b1020;
+	font-size: 14px;
+	line-height: 1.45;
+	small { color: var(--muted); font-size: 12px; }
+	:is(button, a, textarea):focus-visible { outline: 2px solid #b4a3ff; outline-offset: 2px; }
+}
+.header, .threadBar, .composer {
+	display: flex;
+	align-items: center;
+	flex: none;
+	gap: 10px;
+	padding: 14px var(--gutter);
+	border-bottom: 1px solid var(--edge);
+	background: #101626;
+}
+.header {
+	i { padding: 10px; border-radius: 10px; background: #7860ff20; color: #ad99ff; }
+	strong, small { display: block; }
+	a, .status { margin-left: auto; color: #c4b8ff; font-size: 12px; }
+}
+.status { padding: 4px 10px; border-radius: 99px; background: #7860ff18; }
+.threadBar { flex-wrap: wrap; padding-block: 10px; }
+.threadSelect {
+	flex: 1 1 180px;
+	min-width: 0;
+	max-width: 380px;
+	border: 0;
+	margin: 0;
+	padding: 0;
+	button { height: 38px; font-size: 13px; }
+	li { overflow-wrap: anywhere; }
+}
+.threadBar > button, .controls button, .older, .load a, .feed > p button, .composer > button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 36px;
+	padding: 7px 13px;
+	border: 1px solid #ffffff16;
+	border-radius: 8px;
+	background: #20283b;
+	color: #e6e8f3;
+	font-size: 13px;
+	font-weight: 500;
+	line-height: 1.35;
+	transition: background-color .18s, border-color .18s, transform .18s;
+	&:hover:not(:disabled) { background: #303852; border-color: #807197; transform: translateY(-1px); }
+	&:active:not(:disabled) { transform: translateY(1px); }
+	&:disabled { opacity: .48; cursor: default; }
+}
+.threadBar > .newChat, .load a, .composer > button {
+	background: var(--accent);
+	color: white;
+	&:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 84%, white); }
+}
+.threadBar > .deleteChat:hover:not(:disabled), .deletePrompt .controls button:first-child {
+	background: #482536; border-color: #8f475b; color: #ffb1bd;
+}
+.deletePrompt, .feed [role='alert'] { padding: 12px; border-radius: 9px; background: #322030; color: #ffced5; }
+.deletePrompt { width: 100%; overflow-wrap: anywhere; }
+.feed {
+	min-height: 0;
+	flex: 1;
+	overflow: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 20px;
+	padding: 24px var(--gutter);
+	scrollbar-width: thin;
+	overflow-anchor: none;
+}
+.turn { display: grid; gap: 18px; width: 100%; }
+.bot, .user { min-width: 0; overflow-wrap: anywhere; }
+.bot {
+	position: relative;
+	padding-left: 38px;
+	&::before {
+		content: '✧'; position: absolute; inset: 0 auto auto 0;
+		display: grid; place-items: center; width: 28px; height: 28px;
+		border-radius: 8px; background: var(--accent); color: white;
+	}
+}
+.user { max-width: min(90%, 800px); align-self: flex-end; justify-self: end; text-align: right; }
+.bot > small, .user > small { display: block; margin-bottom: 6px; }
+.bot > p, .user > p, .reply {
+	padding: 13px 16px; line-height: 1.55; white-space: pre-wrap; text-align: left;
+	background: var(--panel); border-radius: 0 12px 12px; border-left: 3px solid var(--accent);
+}
+.taskChips {
+	display: flex; flex-wrap: wrap; gap: 8px;
+	margin-top: 12px; list-style: none; white-space: normal;
+	li { min-width: 0; max-width: 100%; }
+	button {
+		display: grid; grid-template-columns: 8px minmax(0, 1fr);
+		align-items: center; gap: 2px 8px; padding: 8px 12px;
+		max-width: 100%; border: 1px solid var(--category); border-radius: 8px;
+		background: #101627; text-align: left; overflow-wrap: anywhere;
+		transition: background-color .18s;
+		&:hover { background: color-mix(in srgb, var(--category) 18%, #101627); }
+		&::before { content: ''; width: 8px; height: 8px; background: var(--category); border-radius: 50%; }
+		strong { font-size: 13px; }
+		small { grid-column: 2; }
+	}
+}
+.user > p { background: #25213e; border: 1px solid #6353ab; border-radius: 12px 0 12px 12px; }
+.cards, .controls, .bulk { display: flex; flex-wrap: wrap; gap: 8px; }
+.cards, .bulk, .deletePrompt .controls, .feed [role='alert'] .controls { margin-top: 8px; }
+.actionGroup { border: 0; min-width: 0; padding: 0; margin: 0; }
+.card {
+	display: grid; align-content: start; gap: 8px; min-width: 0;
+	padding: 12px 14px; border: 1px solid #574a79; border-radius: 10px; background: var(--panel);
+	&[data-kind='event'] { border-color: #376677; }
+	span, details, ul { font-size: 13px; color: var(--muted); }
+	a { color: #bcaeff; }
+	summary { cursor: pointer; }
+}
+.subtasks { list-style: disc; padding-left: 18px; }
+.controls, .bulk { align-items: center; }
+.controls button[aria-pressed='true'] { border-color: var(--accent); background: #302750; color: #dcd4ff; }
+.load {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px;
+	padding: 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--panel);
+	a { margin-left: auto; white-space: nowrap; }
+}
+.meter {
+	flex: 1 1 160px; display: grid; gap: 6px;
+	strong { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+	i { color: #a793ff; }
+	progress { appearance: none; width: 100%; height: 5px; border: 0; border-radius: 99px; overflow: hidden; background: #30374a; }
+	progress::-webkit-progress-bar { background: #30374a; }
+	progress::-webkit-progress-value { background: var(--accent); border-radius: inherit; }
+	progress::-moz-progress-bar { background: var(--accent); border-radius: inherit; }
+}
+.composer {
+	border-block: 1px solid var(--edge);
+	textarea { flex: 1; min-width: 0; min-height: 42px; max-height: 120px; resize: vertical; background: var(--panel); color: inherit; padding: 10px 12px; line-height: 1.45; border: 1px solid #ffffff20; border-radius: 10px; }
+	> button { width: 42px; height: 42px; flex: none; }
+}
+.compact {
+	--gutter: 14px;
+	position: sticky; top: 0; border-left: 1px solid var(--edge);
+	.threadSelect { flex-basis: 100%; max-width: none; }
+	.feed { padding-block: 16px; }
+	.bot { padding-left: 0; &::before { display: none; } }
+	.card { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.chat :is(button, a):not(:disabled) { transition: none; transform: none; }
+}

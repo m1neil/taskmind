@@ -1,0 +1,83 @@
+.root {
+	position: relative;
+}
+.menu {
+	position: absolute;
+	--gap: 8px;
+	--slide: -4px;
+	top: calc(100% + var(--gap));
+	right: 0;
+	z-index: 10;
+	min-width: 150px;
+	padding: 4px;
+	background: var(--dark-bg-color);
+	color: var(--text-color);
+	border: 1px solid rgb(255 255 255 / 14%);
+	border-radius: 8px;
+	box-shadow: 0 6px 20px rgb(0 0 0 / 25%);
+	opacity: 0;
+	transform: translateY(var(--slide));
+	transition:
+		opacity 160ms ease,
+		transform 160ms ease;
+
+	&[data-open="true"] {
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	// Keep the pointer inside the menu while crossing the visual gap.
+	&::before {
+		content: "";
+		position: absolute;
+		inset: auto 0 100%;
+		height: calc(var(--gap) + 1px);
+	}
+
+	a,
+	button {
+		display: block;
+		width: 100%;
+		padding: 9px 12px;
+		border-radius: 5px;
+		text-align: right;
+		transition:
+			background-color 0.3s,
+			color 0.3s;
+		&:hover,
+		&:focus-visible {
+			background-color: rgb(255 255 255 / 10%);
+		}
+	}
+	button:hover,
+	button:focus-visible {
+		background: rgb(239 68 68 / 20%);
+		color: #fca5a5;
+	}
+	button:disabled { cursor: progress; }
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
+}
+.spinner {
+	display: inline-block;
+	width: 1em;
+	height: 1em;
+	margin-inline-end: 0.5em;
+	vertical-align: -0.12em;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	animation: spin 750ms linear infinite;
+	@media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@keyframes spin {
+	to { transform: rotate(360deg); }
+}
+.above {
+	--slide: 4px;
+	inset: auto 0 calc(100% + var(--gap));
+	&::before {
+		inset: 100% 0 auto;
+	}
+}

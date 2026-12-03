@@ -5,6 +5,10 @@
 	min-height: 100vh;
 	min-width: 0;
 	padding: 28px clamp(16px, 2.2vw, 32px) 40px;
+	&[data-view='board'] {
+		height: 100dvh;
+		min-height: min-content;
+	}
 }
 .head {
 	display: flex;

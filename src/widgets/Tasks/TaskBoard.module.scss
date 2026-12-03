@@ -1,5 +1,8 @@
 .board {
 	display: grid;
+	flex: 1;
+	min-height: 200px;
+	grid-template-rows: minmax(0, 1fr);
 	grid-template-columns: repeat(4, minmax(220px, 1fr));
 	gap: 14px;
 	align-items: stretch;
@@ -11,7 +14,7 @@
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
-	height: clamp(440px, calc(100vh - 290px), 760px);
+	min-height: 0;
 	background: #131a2b;
 	border: 1px solid #ffffff0d;
 	border-radius: 12px;

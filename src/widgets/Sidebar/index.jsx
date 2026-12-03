@@ -1,6 +1,7 @@
 import { Link, NavLink } from 'react-router'
 import { useSelector } from 'react-redux'
 import { selectAuthUser } from '@/entities/session'
+import AccountMenu from '@/features/accountMenu'
 import frontRoutes from '@/shared/config/routes/frontRoutes'
 import logo from '@/shared/assets/logo.svg'
 import styles from './Sidebar.module.scss'
@@ -42,13 +43,13 @@ export default function Sidebar() {
 					<MenuLink page={pages.SettingsPage} label="Settings" icon="settings" />
 				</div>
 			</nav>
-			<div className={styles.profile}>
+			<AccountMenu triggerClass={styles.profile} above>
 				<span className={styles.avatar} aria-hidden="true">{name[0].toUpperCase()}</span>
-				<div className={styles.identity}>
+				<span className={styles.identity}>
 					<strong>{name}</strong>
 					{user?.fullName && <small>{user.email}</small>}
-				</div>
-			</div>
+				</span>
+			</AccountMenu>
 		</aside>
 	)
 }

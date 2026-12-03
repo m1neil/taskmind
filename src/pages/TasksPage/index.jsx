@@ -17,12 +17,14 @@ import TaskDialog from '@/widgets/Dashboard/TaskDialog'
 import TaskList from '@/widgets/Tasks/TaskList'
 import TaskBoard from '@/widgets/Tasks/TaskBoard'
 import Toolbar from '@/widgets/Tasks/Toolbar'
+import useStoredState from '@/shared/lib/useStoredState'
 import s from './TasksPage.module.scss'
 
 const TasksPage = () => {
 	const dispatch = useDispatch()
 	const [update, mutation] = useUpdateTaskMutation()
-	const [view, setView] = useState('list')
+	const [preferences, setPreferences] = useStoredState('taskmind.tasks.view', { view: 'list' })
+	const view = preferences.view === 'board' ? 'board' : 'list'
 	const [search, setSearch] = useState('')
 	const [queryText, setQueryText] = useState('')
 	useEffect(() => {
@@ -57,7 +59,7 @@ const TasksPage = () => {
 	const openTask = task => open(task.id, { task })
 
 	function switchView(next) {
-		setView(next)
+		setPreferences({ view: next })
 		if (next === 'board') setStatus('All')
 	}
 
@@ -79,7 +81,7 @@ const TasksPage = () => {
 	const moveTask = changeStatus
 
 	return (
-		<div className={s.page}>
+		<div className={s.page} data-view={view}>
 			<header className={s.head}>
 				<h1>Tasks</h1>
 				<div

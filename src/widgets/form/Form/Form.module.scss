@@ -15,4 +15,27 @@
 			margin-bottom: 24px;
 		}
 	}
+	&-line {
+		display: flex;
+		align-items: center;
+		column-gap: 15px;
+		justify-content: space-between;
+		> div {
+			flex-shrink: 0;
+		}
+		a {
+			color: var(--accent-color);
+			transition: color 0.3s;
+			font-size: 13px;
+			text-align: right;
+			font-weight: 500;
+			html:not([data-fls-touch]) & {
+				@media (any-hover: hover), (pointer: fine) {
+					&:hover {
+						color: var(--accent-color-hover);
+					}
+				}
+			}
+		}
+	}
 }
