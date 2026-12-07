@@ -18,7 +18,7 @@
 		display: flex;
 		justify-content: center;
 		align-items: center;
-		border-radius: toRem(4);
+		border-radius: toRem(4) !important;
 		font-size: toRem(11);
 		border: 1px solid rgba(255, 255, 255, 0.129);
 		background-color: rgba(11, 16, 32, 1);
@@ -68,11 +68,12 @@
 
 	input {
 		position: absolute;
-		opacity: 0;
+		opacity: 0 !important;
 		top: 0;
 		left: 0;
-		width: 1px;
-		height: 1px;
+		width: 1px !important;
+		height: 1px !important;
+		pointer-events: none;
 	}
 	&:has(input:focus-visible)::before {
 		outline: 2px solid var(--accent-color);
