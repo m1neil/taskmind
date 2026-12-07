@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { useGetOverviewQuery } from '@/entities/analytics/api'
+import useNavigationMode from '@/shared/lib/useNavigationMode'
 import styles from './AnalyticsPage.module.scss'
 
 const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
@@ -58,25 +59,25 @@ function Metric({ icon, label, value, hint, danger = false }) {
 	)
 }
 
-function CompletionChart({ days }) {
+function CompletionChart({ days, compact }) {
 	const max = Math.max(1, ...days.map(day => day.completed))
 	const empty = days.every(day => day.completed === 0)
 
 	return (
-		<section className={styles.panel} aria-labelledby="completion-title">
+		<section className={`${styles.panel} ${compact ? styles.compactPanel : ''}`} aria-labelledby="completion-title">
 			<header>
 				<h2 id="completion-title">Task completion</h2>
 				<span>Last 7 days</span>
 			</header>
-			<div className={styles.plot}>
+			<div className={`${styles.plot} ${compact ? styles.compactPlot : ''}`}>
 				<div className={styles.gridlines} aria-hidden="true">
 					{Array.from({ length: 4 }, (_, index) => (
 						<i key={index} />
 					))}
 				</div>
-				<div className={styles.columns}>
+				<div className={`${styles.columns} ${compact ? styles.compactColumns : ''}`}>
 					{days.map(day => (
-						<div key={day.date} className={styles.column}>
+						<div key={day.date} className={`${styles.column} ${compact ? styles.compactColumn : ''}`}>
 							<div
 								className={styles.barSlot}
 								tabIndex={0}
@@ -115,18 +116,18 @@ function CompletionChart({ days }) {
 	)
 }
 
-function LoadChart({ days }) {
+function LoadChart({ days, compact }) {
 	const capacity = days.reduce((sum, day) => sum + day.capacityMinutes, 0)
 	const busy = days.reduce((sum, day) => sum + day.busyMinutes, 0)
 	const average = capacity > 0 ? Math.round((busy / capacity) * 100) : null
 
 	return (
-		<section className={styles.panel} aria-labelledby="load-title">
+		<section className={`${styles.panel} ${compact ? styles.compactPanel : ''}`} aria-labelledby="load-title">
 			<header>
 				<h2 id="load-title">Daily load</h2>
 				<span>{average == null ? 'No working time' : `avg ${average}%`}</span>
 			</header>
-			<div className={styles.loadPlot}>
+			<div className={`${styles.loadPlot} ${compact ? styles.compactLoadPlot : ''}`}>
 				{days.map(day => {
 					const hasCapacity = day.capacityMinutes > 0
 					const height = hasCapacity && day.loadPercent > 0 ? Math.max(day.loadPercent, 2) : 0
@@ -136,7 +137,7 @@ function LoadChart({ days }) {
 						<Link
 							key={day.date}
 							to={`/planner?date=${day.date}`}
-							className={styles.loadColumn}
+							className={`${styles.loadColumn} ${compact ? styles.compactLoadColumn : ''}`}
 							aria-label={`${fullDate(day.date)}: ${
 								hasCapacity ? `${day.loadPercent}% planned` : 'no working time'
 							}. Open in Planner.`}
@@ -177,9 +178,9 @@ function LoadChart({ days }) {
 	)
 }
 
-function Categories({ items }) {
+function Categories({ items, compact }) {
 	return (
-		<section className={styles.panel} aria-labelledby="categories-title">
+		<section className={`${styles.panel} ${compact ? styles.compactPanel : ''}`} aria-labelledby="categories-title">
 			<header>
 				<h2 id="categories-title">By category</h2>
 				<span>Last 7 days</span>
@@ -190,7 +191,7 @@ function Categories({ items }) {
 				</p>
 			) : (
 				<>
-					<div className={styles.stack} aria-hidden="true">
+					<div className={`${styles.stack} ${compact ? styles.compactStack : ''}`} aria-hidden="true">
 						{items.map(item => (
 							<i
 								key={item.name}
@@ -201,7 +202,7 @@ function Categories({ items }) {
 							/>
 						))}
 					</div>
-					<ul className={styles.legend}>
+					<ul className={`${styles.legend} ${compact ? styles.compactLegend : ''}`}>
 						{items.map(item => (
 							<li key={item.name} title={`${item.count} completed tasks`}>
 								<span>
@@ -256,12 +257,13 @@ function Loading() {
 export default function AnalyticsPage() {
 	const { data, isLoading, isError, refetch, isFetching } =
 		useGetOverviewQuery(timeZone)
+	const compact = useNavigationMode() === 'bottom'
 
-	if (isLoading) return <div className={styles.page}><Loading /></div>
+	if (isLoading) return <div className={`${styles.page} ${compact ? styles.compact : ''}`}><Loading /></div>
 
 	if (isError || !data) {
 		return (
-			<div className={styles.page}>
+			<div className={`${styles.page} ${compact ? styles.compact : ''}`}>
 				<header className={styles.head}>
 					<h1>Analytics</h1>
 				</header>
@@ -280,7 +282,7 @@ export default function AnalyticsPage() {
 		summary.completionRate == null ? '—' : `${Math.round(summary.completionRate)}%`
 
 	return (
-		<div className={styles.page} aria-busy={isFetching}>
+		<div className={`${styles.page} ${compact ? styles.compact : ''}`} aria-busy={isFetching}>
 			<header className={styles.head}>
 				<div className={styles.title}>
 					<h1>Analytics</h1>
@@ -329,11 +331,11 @@ export default function AnalyticsPage() {
 				/>
 			</section>
 
-			<div className={styles.grid}>
-				<CompletionChart days={completionByDay} />
+			<div className={`${styles.grid} ${compact ? styles.compactGrid : ''}`}>
+				<CompletionChart days={completionByDay} compact={compact} />
 				<div className={styles.side}>
-					<LoadChart days={upcomingLoad} />
-					<Categories items={categories} />
+					<LoadChart days={upcomingLoad} compact={compact} />
+					<Categories items={categories} compact={compact} />
 				</div>
 			</div>
 		</div>

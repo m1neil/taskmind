@@ -494,6 +494,153 @@
 	}
 }
 
+.compact {
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
+	padding: 16px 12px 24px;
+	gap: 16px;
+}
+.compact .head {
+	gap: 6px;
+}
+.compact .title h1 {
+	font-size: 24px;
+}
+.compact .title span {
+	font-size: 12px;
+}
+.compact .head p {
+	font-size: 11px;
+}
+.compact .metrics {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+.compact .metric {
+	min-height: 96px;
+	padding: 14px 14px 15px;
+	border-radius: 12px;
+	gap: 8px;
+}
+.compact .metric header {
+	font-size: 11px;
+	gap: 6px;
+}
+.compact .metric header i {
+	font-size: 13px;
+}
+.compact .metric strong {
+	font-size: 24px;
+}
+.compact .metric small {
+	font-size: 10px;
+	line-height: 1.4;
+}
+.compact .grid {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+.compact .grid > .panel {
+	min-height: auto;
+}
+.compact .side {
+	flex-direction: column;
+	gap: 14px;
+	height: auto;
+}
+.compact .side > .panel:first-child {
+	flex: none;
+	min-height: 280px;
+}
+.compact .side > .panel:last-child {
+	flex: none;
+}
+.compact .panel {
+	padding: 16px;
+	border-radius: 12px;
+	gap: 12px;
+}
+.compact .panel > header {
+	gap: 10px;
+}
+.compact .panel h2 {
+	font-size: 15px;
+}
+.compact .panel > header span {
+	font-size: 11px;
+}
+.compact .plot {
+	min-height: 240px;
+	padding: 6px 0 0;
+}
+.compact .columns {
+	gap: clamp(6px, 2vw, 18px);
+	padding: 0 clamp(3px, 1vw, 12px);
+}
+.compact .column > span {
+	font-size: 9px;
+}
+.compact .bar {
+	max-width: 48px;
+}
+.compact .loadPlot {
+	min-height: 160px;
+	gap: 6px;
+	padding-top: 3px;
+}
+.compact .loadBar {
+	max-width: 32px;
+}
+.compact .loadColumn > span {
+	font-size: 9px;
+}
+.compact .stack {
+	height: 8px;
+}
+.compact .legend {
+	gap: 9px;
+}
+.compact .legend li {
+	font-size: 11px;
+	gap: 10px;
+}
+.compact .legend li > span i {
+	width: 7px;
+	height: 7px;
+}
+.compact .caption {
+	font-size: 10px;
+}
+.compact .empty {
+	padding: 12px 14px;
+	font-size: 11px;
+}
+.compact .tooltip {
+	min-width: 130px;
+	padding: 6px 8px;
+	font-size: 10px;
+}
+.compact .error {
+	padding: 40px 16px;
+}
+.compact .error button {
+	min-height: 44px;
+	padding: 10px 16px;
+}
+.compact .metricSkeleton {
+	min-height: 96px;
+	padding: 14px 14px 15px;
+}
+.compact .panelSkeleton {
+	padding: 16px;
+}
+.compact .side .panelSkeleton {
+	min-height: 220px;
+}
+
 @media (max-width: 1180px) {
 	.grid {
 		grid-template-columns: minmax(0, 1fr);
