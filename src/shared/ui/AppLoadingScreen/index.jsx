@@ -62,8 +62,8 @@ export default function AppLoadingScreen() {
 				<div className="app-splash__brand">TaskMind</div>
 				<p className="app-splash__status">
 					{isSlow
-						? 'Still loading — this can take a moment on a slow connection.'
-						: 'Loading your workspace…'}
+						? 'Still loading... this can take a moment on a slow connection.'
+						: 'Loading your workspace...'}
 				</p>
 				<div
 					className="app-splash__dots"

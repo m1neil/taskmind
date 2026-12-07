@@ -11,8 +11,8 @@ const BottomFooter = ({ textDivider, link }) => {
 			<div className={stl['bottom-footer-services']}>
 				<Button
 					border
+					icon="--icon-google"
 					size="big"
-					icon="--icon-chrome"
 					type="button"
 					text="Google"
 				/>

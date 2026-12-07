@@ -12,11 +12,12 @@ const Button = ({
 	const sizeClass = size ? styles[`button--${size}`] : ''
 	const borderClass = border ? styles['button--border'] : ''
 	const widthClass = fullWidth ? styles['button--long'] : ''
+	const iconClass = typeof icon === 'string' ? icon : ''
 	const classNames = [
 		styles.button,
 		borderClass,
 		sizeClass,
-		icon,
+		iconClass,
 		widthClass,
 		className,
 	]
@@ -28,6 +29,7 @@ const Button = ({
 			className={classNames}
 			{...rest}
 		>
+			{typeof icon === 'string' ? null : icon}
 			{text}
 		</button>
 	)
