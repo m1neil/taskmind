@@ -3,3 +3,30 @@
 .center h1 {color:white;font-size:28px;margin-bottom:8px;}
 .panels {flex:1;display:grid;grid-template-columns:1.1fr 1fr;gap:20px;}
 @media(max-width:1180px){.panels{grid-template-columns:minmax(0,1fr);}}
+.compact {
+	display: grid; gap: 16px; padding: clamp(16px, 2vw, 28px); align-content: start; align-items: start;
+	grid-template-columns: minmax(0, 1fr);
+	h1, h2 { color: var(--text-color); }
+	h1 { font-size: clamp(20px, 3vw, 28px); }
+	h2 { font-size: 17px; }
+	p { font-size: 14px; }
+	a, button, input { &:focus-visible { outline: 2px solid #baacff; outline-offset: 2px; } }
+}
+.top, .sectionHead { display: flex; gap: 10px; align-items: center; }
+.top {
+	> div:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+	p { margin-top: 4px; }
+	> button, .account { width: 44px; height: 44px; border-radius: 50%; background: #192136; color: #e6e1ff; }
+}
+.today, .daily { min-width: 0; display: grid; align-content: start; gap: 10px; }
+.sectionHead { justify-content: space-between; }
+.sectionHead a, .add { display: inline-flex; align-items: center; min-height: 44px; color: #baacff; font-size: 14px; }
+.add { justify-self: start; padding: 0 14px; border-radius: 8px; background: #24203a; }
+.daily dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 0; }
+.daily dl div { display: flex; flex-direction: column-reverse; gap: 6px; justify-content: space-between; border-radius: 12px; padding: 14px 10px; background: #161d2f; }
+.daily dt { font-size: 12px; }
+.daily dd { font-size: 24px; color: #bbadff; margin: 0; }
+:global([data-shell='rail']) .compact {
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	.top { grid-column: 1 / -1; }
+}

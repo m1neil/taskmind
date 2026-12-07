@@ -190,3 +190,19 @@
 		display: none;
 	}
 }
+@media (max-width: 767px) {
+	.list .head { display: none; }
+	.list { gap: 12px; }
+	.list .row {
+		grid-template-columns: 40px minmax(0,1fr) auto;
+		grid-template-areas: 'check title title' 'check due category';
+		padding: 7px 10px 8px 0; gap: 2px 8px;
+	}
+	.row .check { grid-area: check; justify-content: center; }
+	.check label { display: grid; place-items: center; min-width: 40px; min-height: 44px; }
+	.row .title { grid-area: title; min-height: 30px; white-space: normal; overflow-wrap: anywhere; }
+	.row .category { grid-area: category; display: block; max-width: 34vw; }
+	.row .due { grid-area: due; justify-self: start; }
+	.row .priority { display: none; }
+	.groupHead { min-height: 42px; }
+}

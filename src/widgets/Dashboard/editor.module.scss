@@ -54,3 +54,12 @@
 .proposal em[data-level='Medium'] {color:#ffb563;background:#ffa03018;}
 .proposal em[data-level='Low'] {color:#60d4a3;background:#20aa6518;}
 .planner p,.form p[role=alert] {font-size:14px;line-height:1.5;}
+@media (max-width: 767px), (max-height: 500px) and (max-width: 960px) {
+	dialog.dialog, dialog.ai {
+		inset: 0; margin: 0; width: 100%; height: 100dvh;
+		max-width: none; max-height: none; border: none; border-radius: 0;
+		padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+	}
+	.form .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+	.form footer { flex-wrap: wrap; }
+}

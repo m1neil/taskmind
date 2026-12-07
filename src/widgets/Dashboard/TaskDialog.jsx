@@ -23,11 +23,11 @@ function initialDraft(task) {
 
 const MOTION = 160
 
-export default function TaskDialog({ task, initialPrompt='', resume, initialStatus='Todo', onClose: unmount }) {
+export default function TaskDialog({ task, initialPrompt='', initialDate='', resume, initialStatus='Todo', onClose: unmount }) {
 	const dialog = useRef(null)
 	const outsideStart=useRef(false)
 	const [edit,setEdit] = useState(resume?.edit??!task)
-	const [draft,setDraft] = useState(()=>resume?.draft??({...initialDraft(task),title:task?.title??initialPrompt}))
+	const [draft,setDraft] = useState(()=>resume?.draft??({...initialDraft(task),...(!task && {date:initialDate}),title:task?.title??initialPrompt}))
 	const [ai,setAi] = useState(resume?.ai??Boolean(initialPrompt))
 	const [plan,setPlan] = useState(resume?.plan??null)
 	const [newTitle,setNewTitle] = useState(resume?.newTitle??'')

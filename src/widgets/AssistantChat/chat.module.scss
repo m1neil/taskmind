@@ -7,7 +7,7 @@
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
-	height: 100dvh;
+	height: calc(100dvh - var(--bottom-nav-height, 0px));
 	color: var(--text-color, #e7eafa);
 	background: #0b1020;
 	font-size: 14px;
@@ -97,6 +97,11 @@
 .bot > p, .user > p, .reply {
 	padding: 13px 16px; line-height: 1.55; white-space: pre-wrap; text-align: left;
 	background: var(--panel); border-radius: 0 12px 12px; border-left: 3px solid var(--accent);
+}
+.bot > p, .reply {
+	box-sizing: border-box;
+	width: fit-content;
+	max-width: min(100%, 76ch);
 }
 .taskChips {
 	display: flex; flex-wrap: wrap; gap: 8px;

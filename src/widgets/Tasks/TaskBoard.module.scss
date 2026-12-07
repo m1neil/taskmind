@@ -261,3 +261,11 @@ button.title:hover {
 		padding-bottom: 10px;
 	}
 }
+@media (max-width: 767px) {
+	.board.board {
+		flex: none; grid-template-columns: repeat(4, minmax(230px, 90%));
+		grid-template-rows: auto; align-items: start; scroll-snap-type: x proximity;
+	}
+	.column { scroll-snap-align: start; }
+	.cards { flex: none; overflow: visible; scrollbar-gutter: auto; }
+}

@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { useGetEventsQuery, useGetTasksQuery } from '@/entities/task'
 import { dayKey, done } from '@/entities/task/model/dashboard'
 import TaskDialog from '@/widgets/Dashboard/TaskDialog'
 import Select from '@/widgets/form/Select'
+import useNavigationMode from '@/shared/lib/useNavigationMode'
 import EventDialog, { Modal } from './EventDialog'
 import { visibleDays, navigate, timedLayout, clock } from './model'
 import s from './CalendarPage.module.scss'
@@ -23,12 +25,19 @@ function Chip({entry, open, style}) {
 	</button>
 }
 
-function Month({days,selected,select,entries,open,more}) {
+function Month({days,selected,select,entries,open,more,compact}) {
 	const today = dayKey(new Date())
 	return <div className={s.month} style={{'--weeks':days.length/7}}>
 		{weekdays.map(label=><div className={s.weekday} key={label}>{label}</div>)}
 		{days.map(day=>{
 			const key = dayKey(day), items = entries[key] ?? []
+			if (compact) return <button key={key} className={s.compactDay}
+				type="button" onClick={()=>select(day)} aria-pressed={key===dayKey(selected)}
+				aria-label={`${fullDate(day)}: ${items.length} entries`}
+				data-out={day.getMonth()!==selected.getMonth() || undefined}>
+				<b aria-current={key===today?'date':undefined}>{day.getDate()}</b>
+				{items.length > 0 && <span className={s.markers} aria-hidden="true">{items.length}</span>}
+			</button>
 			return <div className={s.cell} key={key} data-out={day.getMonth()!==selected.getMonth() || undefined}
 				data-selected={key===dayKey(selected) || undefined}>
 				<button className={s.pick} aria-label={`Select ${fullDate(day)}`} onClick={()=>select(day)}>
@@ -58,6 +67,8 @@ function Timeline({ days, entries, open, add }) {
 }
 
 export default function CalendarPage() {
+	const shell = useNavigationMode()
+	const compact = shell !== 'desktop'
 	const [mode,setMode] = useState('Month'), [selected,select] = useState(()=>new Date())
 	const [dialog,setDialog] = useState(null)
 	const days = visibleDays(selected,mode), first = days[0], last = days.at(-1)
@@ -72,16 +83,38 @@ export default function CalendarPage() {
 	const add = (date,hour) => { select(date); setDialog({type:'event',date:dayKey(date),hour}) }
 	const close = () => setDialog(null)
 	const period = mode==='Month' ? format(selected,{month:'long',year:'numeric'}) : new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'}).formatRange(first,last)
-	const months = Array.from({length:12},(_,value)=>({value,label:format(new Date(selected.getFullYear(),value,1),{month:'long',year:'numeric'})}))
-	return <div className={s.page}>
-		<header className={s.bar}><h1>Calendar</h1><div className={s.modes}>{modes.map(m=><button key={m} aria-pressed={m===mode} onClick={()=>setMode(m)}>{m}</button>)}</div>
+	const months = Array.from({length:12},(_,value)=>({value,label:format(new Date(selected.getFullYear(),value,1),{month:compact?'short':'long',year:'numeric'})}))
+	const selectedItems = entries[dayKey(selected)] ?? []
+	const otherDays = days.filter(d => d.getMonth() === selected.getMonth() && dayKey(d) !== dayKey(selected) && entries[dayKey(d)]?.length)
+		.sort((a,b) => Math.abs(a-selected) - Math.abs(b-selected)).slice(0,3)
+	const planLink = <Link className={s.planLink} to={`/planner?date=${dayKey(selected)}`}>Day plan →</Link>
+	const month = <Month {...{days,selected,entries,open,compact}} select={compact?select:add} more={day=>setDialog({type:'day',day})}/>
+	return <div className={`${s.page} ${compact?s.adaptive:''}`} data-mode={mode}>
+		<header className={s.bar}><h1>Calendar</h1>{compact ?
+			<div className={s.modeSelect}><Select label="Calendar view" options={modes.map(value=>({value,label:value}))} value={mode} onChange={setMode}/></div>
+			: <div className={s.modes}>{modes.map(m=><button key={m} aria-pressed={m===mode} onClick={()=>setMode(m)}>{m}</button>)}</div>}
 			<div className={s.nav}><button aria-label="Previous period" onClick={()=>select(navigate(selected,mode,-1))}>‹</button>{mode==='Month' ?
 				<Select label="Choose month" value={selected.getMonth()} options={months} onChange={m=>select(navigate(selected,'Month',m-selected.getMonth()))}/> : <strong>{period}</strong>}
 				<button aria-label="Next period" onClick={()=>select(navigate(selected,mode,1))}>›</button></div>
 			<button className={s.today} onClick={()=>select(new Date())}>Today</button><button className={s.primary} onClick={()=>add(selected)}>＋ Add Event</button>
+			{compact && mode!=='Month' && planLink}
 		</header>
 		{(events.isError || tasks.isError) && <p role="alert">Some calendar entries could not be loaded. <button onClick={()=>{if(events.isError) events.refetch(); if(tasks.isError) tasks.refetch()}}>Retry</button></p>}
-		{mode==='Month' ? <Month {...{days,selected,entries,open}} select={add} more={day=>setDialog({type:'day',day})}/> : <Timeline {...{days,entries,open,add}}/>}
+		{mode==='Month' ? compact ? <div className={s.monthLayout}>
+			{month}
+			<section className={s.dayAgenda} aria-label="Selected day schedule">
+				<header><h2>{fullDate(selected)}</h2>{planLink}</header>
+				<div className={s.agenda}>{selectedItems.map(entry=><Chip key={entryKey(entry)} {...{entry,open}}/>)}</div>
+				{!selectedItems.length && !events.isError && !tasks.isError && <p>{!events.currentData || !tasks.data ? 'Loading schedule…' : 'No tasks or events scheduled.'}</p>}
+				{!selectedItems.length && otherDays.length > 0 && <div className={s.nearby}>
+					<h3>Other days this month</h3>
+					{otherDays.map(d => <button key={dayKey(d)} onClick={()=>select(d)}>
+						<strong>{format(d,{weekday:'short',month:'short',day:'numeric'})}</strong>
+						<span>{entries[dayKey(d)][0].title}</span>
+					</button>)}
+				</div>}
+			</section>
+		</div> : month : <Timeline {...{days,entries,open,add}}/>}
 		{dialog?.type==='day' && <Modal title={fullDate(dialog.day)} onClose={close}><div className={s.agenda}>{(entries[dayKey(dialog.day)]??[]).map(e=><Chip key={entryKey(e)} entry={e} open={open}/>)}</div></Modal>}
 		{dialog?.type==='event' && <EventDialog event={dialog.entry} date={dialog.date} hour={dialog.hour} onClose={close}/>}
 		{dialog?.type==='task' && <TaskDialog task={tasks.data?.find(t=>t.id===dialog.entry.id)??dialog.entry} onClose={close}/>}

@@ -2,4 +2,11 @@
 	display: grid;
 	grid-template-columns: 220px minmax(0, 1fr);
 	min-height: 100vh;
+	> main { min-width: 0; }
+	&[data-shell='rail'] { grid-template-columns: 84px minmax(0, 1fr); }
+	&[data-shell='bottom'] {
+		display: block;
+		--bottom-nav-height: calc(66px + env(safe-area-inset-bottom, 0px));
+		padding-bottom: var(--bottom-nav-height);
+	}
 }

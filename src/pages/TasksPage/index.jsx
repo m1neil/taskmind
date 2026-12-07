@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDispatch } from 'react-redux'
+import { useSearchParams } from 'react-router'
 import {
 	taskApi,
 	useGetCategoriesQuery,
@@ -8,6 +9,7 @@ import {
 } from '@/entities/task'
 import {
 	done,
+	dayKey,
 	enumIndex,
 	statuses,
 	taskBody,
@@ -36,7 +38,15 @@ const TasksPage = () => {
 	const [filter, setFilter] = useState({
 		priority: '',
 		categoryId: '',
-		overdue: false,
+	})
+	const [paramsInUrl, setParamsInUrl] = useSearchParams()
+	const when = paramsInUrl.get('when') || 'all'
+	const todayOnly = when === 'today'
+	const changeWhen = value => setParamsInUrl(prev => {
+		const next = new URLSearchParams(prev)
+		if (value === 'all') next.delete('when')
+		else next.set('when', value)
+		return next
 	})
 	const [dialog, setDialog] = useState(null)
 	const drafts = useRef(new Map())
@@ -45,11 +55,12 @@ const TasksPage = () => {
 		status: status === 'All' ? undefined : status,
 		priority: filter.priority || undefined,
 		categoryId: filter.categoryId || undefined,
-		isOverdue: filter.overdue || undefined,
+		isOverdue: when === 'overdue' || undefined,
 		sortBy: sort,
 	}
 	const tasksQuery = useGetTasksQuery(params)
-	const tasks = tasksQuery.data ?? []
+	const allTasks = tasksQuery.currentData ?? []
+	const tasks = todayOnly ? allTasks.filter(task => dayKey(task.dueAt) === dayKey(new Date())) : allTasks
 	const { data: categories = [] } = useGetCategoriesQuery()
 
 	const open = (key, params) =>
@@ -123,6 +134,8 @@ const TasksPage = () => {
 			</header>
 
 			<Toolbar
+				when={when}
+				changeWhen={changeWhen}
 				view={view}
 				search={search}
 				setSearch={setSearch}
@@ -152,7 +165,7 @@ const TasksPage = () => {
 						onClick={tasksQuery.refetch}
 					/>
 				</section>
-			) : tasksQuery.isLoading ? (
+			) : tasksQuery.isFetching && !tasksQuery.currentData ? (
 				<section className={s.state}>
 					<p>Loading tasks…</p>
 				</section>
@@ -180,6 +193,7 @@ const TasksPage = () => {
 					task={tasks.find(task => task.id === dialog.task?.id) ?? dialog.task}
 					resume={dialog.resume}
 					initialStatus={dialog.initialStatus}
+					initialDate={todayOnly ? dayKey(new Date()) : ''}
 					onClose={snapshot => {
 						if (snapshot) drafts.current.set(dialog.key, snapshot)
 						else drafts.current.delete(dialog.key)

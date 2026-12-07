@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router'
+import { Link, NavLink, useLocation } from 'react-router'
 import { useSelector } from 'react-redux'
 import { selectAuthUser } from '@/entities/session'
 import AccountMenu from '@/features/accountMenu'
@@ -25,10 +25,29 @@ function MenuLink({ page, label, icon }) {
 	)
 }
 
-export default function Sidebar() {
+export default function Sidebar({mode}) {
+	const {pathname} = useLocation()
 	const user = useSelector(selectAuthUser)
 	const name = user?.fullName || user?.email || 'Guest'
 
+	if (mode !== 'desktop') {
+		const bottom = mode === 'bottom'
+		const entries = [...links.filter(([page]) => !bottom || ![pages.PlannerPage, pages.AnalyticsPage].includes(page)), [pages.SettingsPage, 'Profile', 'user']]
+		return <nav className={bottom ? styles.bottom : styles.rail} aria-label="Main navigation">
+			{!bottom && <Link to="/" className={styles.railBrand}><img src={logo} alt="TaskMind" /></Link>}
+			{entries.map(([page, label, icon]) => {
+				const path = page.navigationPath
+				const current = pathname === path ? 'page' : bottom && (
+					(page === pages.HomePage && pathname === '/analytics') ||
+					(page === pages.CalendarPage && pathname === '/planner')
+				) ? 'location' : undefined
+				return <Link key={path} to={path} aria-current={current} aria-label={label}>
+					<span aria-hidden="true" className={`--icon-${icon}`} />
+					<small>{page === pages.AssistantPage ? 'AI' : label}</small>
+				</Link>
+			})}
+		</nav>
+	}
 	return (
 		<aside className={styles.sidebar}>
 			<Link to={pages.HomePage.navigationPath} className={styles.brand}>

@@ -70,3 +70,68 @@
 }
 .agenda .chip {padding:10px;font-size:13px}
 @media(prefers-reduced-motion:no-preference){.modal[open]{animation:appear .16s ease-out}@keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
+.planLink { display: inline-flex; align-items: center; min-height: 44px; color: #baacff; white-space: nowrap; }
+.page.adaptive {
+	height: auto; min-height: 0; gap: 12px; padding: clamp(12px, 2vw, 24px);
+	.bar { gap: 8px; }
+	.bar button, .bar [role='combobox'] { height: 44px; }
+	.nav { min-width: 0; }
+	.nav [role='combobox'] { min-width: 0; }
+	.timeline { flex: none; max-height: calc(100dvh - var(--bottom-nav-height, 0px) - 132px); min-height: 240px; }
+	.timelineHead, .hourGrid { grid-template-columns: 54px repeat(var(--days),minmax(96px,1fr)); min-width: calc(54px + var(--days) * 96px); }
+	.month { flex: none; grid-template-rows: 36px repeat(var(--weeks),62px); }
+	.weekday { font-size: 13px; color: #c3cde0; }
+}
+.monthLayout { display: grid; gap: 12px; align-items: start; min-width: 0; }
+:global([data-shell='rail']) .monthLayout { grid-template-columns: minmax(0, 3fr) minmax(240px, 2fr); }
+.compactDay {
+	display: grid; grid-template-rows: 26px 16px; align-content: center; justify-items: center; min-width: 0;
+	background: #182237; color: #e2e7f2; padding: 2px;
+	b { display: grid; place-items: center; min-width: 27px; font-size: 16px; border-radius: 7px; }
+	b[aria-current] { background: var(--accent-color); color: white; }
+	&[data-out] { background: #101727; color: #929aad; }
+	&[aria-pressed='true'] { background: #292445; box-shadow: inset 0 0 0 2px #927ff3; }
+}
+.markers {
+	display: inline-flex; align-items: center; gap: 3px; color: #c7baff; font-size: 11px;
+	&::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+}
+@media (min-width: 768px) {
+	.compactDay { grid-template-rows: 30px 18px; }
+	.compactDay b { font-size: 18px; min-width: 32px; }
+	.markers { font-size: 12px; }
+}
+.dayAgenda {
+	min-width: 0; padding: 14px; border: 1px solid #ffffff12; border-radius: 12px; background: #161e30;
+	header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+	h2 { font-size: 16px; }
+	p { margin-block: 8px; color: #adb6ca; }
+	.chip { min-height: 46px; font-size: 15px; line-height: 1.4; }
+	.chip span { white-space: normal; overflow-wrap: anywhere; }
+}
+.nearby {
+	display: grid; gap: 4px; margin-top: 12px; border-top: 1px solid #ffffff16; padding-top: 12px;
+	h3 { font-size: 13px; color: #b8c3d7; }
+	button { display: grid; gap: 4px; padding: 8px 4px; min-height: 44px; text-align: left; }
+	strong { color: #cabdff; font-size: 13px; }
+	span { overflow-wrap: anywhere; color: #e5eaf5; }
+}
+:global([data-shell='rail']) .page.adaptive {
+	height: 100dvh; min-height: 0;
+	.monthLayout { flex: 1; min-height: 0; align-items: stretch; }
+	.month { height: 100%; grid-template-rows: 36px repeat(var(--weeks), minmax(64px, 1fr)); }
+	.dayAgenda { align-self: start; max-height: 100%; overflow: auto; }
+}
+@media (max-width: 767px) {
+	.page.adaptive {
+		.bar { display: grid; grid-template-columns: minmax(0,1fr) auto auto; padding: 8px; }
+		.bar h1 { font-size: 18px; }
+		.modeSelect { grid-column: 2; grid-row: 1; }
+		.primary { grid-column: 3; grid-row: 1; }
+		.nav { grid-row: 2; grid-column: 1 / 3; justify-content: space-between; gap: 2px; }
+		.nav strong { font-size: 12px; text-align: center; }
+		.today { grid-row: 2; grid-column: 3; }
+		.bar .planLink { grid-column: 1 / -1; justify-self: end; }
+		.month { grid-template-rows: 30px repeat(var(--weeks), 46px); }
+	}
+}

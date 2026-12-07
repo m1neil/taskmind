@@ -96,3 +96,36 @@
 	strong { color: var(--text-color); font-size: 13px; }
 	small { font-size: 11px; }
 }
+.bottom, .rail {
+	display: flex;
+	background: #101626;
+	border: 1px solid #ffffff12;
+	z-index: 5;
+	a {
+		display: flex; align-items: center; justify-content: center; flex-direction: column;
+		gap: 2px; min-height: 48px; color: #a9b2c6;
+		span { font-size: 20px; }
+		small { font-size: 11px; }
+		&:focus-visible { outline: 2px solid #b9aaff; outline-offset: -3px; }
+	}
+}
+.bottom {
+	position: fixed; inset: auto 0 0;
+	height: var(--bottom-nav-height);
+	padding: 4px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+	a { flex: 1; }
+	a[aria-current] {
+		span { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent-color); color: white; }
+		small { display: none; }
+	}
+}
+.rail {
+	position: sticky; top: 0; height: 100dvh; overflow-y: auto;
+	flex-direction: column; gap: 6px; padding: 12px 4px;
+	a[aria-current] { background: #7261cc33; border-radius: 10px; color: #d8cfff; }
+	a:last-child { margin-top: auto; }
+}
+.railBrand {
+	border-bottom: 1px solid #ffffff18;
+	img { width: 100%; max-width: 74px; height: auto; }
+}

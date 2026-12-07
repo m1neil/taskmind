@@ -86,10 +86,18 @@
 	text-align: center;
 }
 @media (max-width: 700px) {
-	.head h1 {
-		width: 100%;
-	}
-	.actions {
-		margin-left: 0;
-	}
+	.page { gap: 12px; padding: 14px 12px 18px; min-height: 0; }
+	.head { gap: 8px; }
+	.head h1 { font-size: 22px; margin-right: auto; }
+	.switch button { min-height: 38px; padding-inline: 8px; gap: 4px; }
+	.actions { margin-left: 0; }
+	.bell { display: none; }
+	.head .actions button { padding-inline: 10px; }
+	.state { padding: 24px 12px; }
+}
+.page[data-view='board'] { height: calc(100dvh - var(--bottom-nav-height, 0px)); }
+.head .switch { padding: 0; border: 0; }
+.head .switch button, .head .actions button { height: 44px; }
+@media (max-width: 767px) {
+	.page[data-view='board'] { height: auto; min-height: 0; }
 }

@@ -7,6 +7,7 @@ import { applyAppearance } from '@/shared/lib/appearance'
 import Sidebar from '@/widgets/Sidebar'
 import RouteProgress from '@/shared/ui/RouteProgress'
 import styles from './MainLayout.module.scss'
+import useNavigationMode from '@/shared/lib/useNavigationMode'
 
 function ThemeSync() {
 	const user = useSelector(selectAuthUser)
@@ -35,12 +36,13 @@ function SplashController() {
 }
 
 const MainLayout = () => {
+	const mode = useNavigationMode()
 	return (
-		<div className={styles.layout}>
+		<div className={styles.layout} data-shell={mode}>
 			<SplashController />
 			<RouteProgress />
 			<ThemeSync />
-			<Sidebar />
+			<Sidebar mode={mode} />
 			<main>
 				<Outlet />
 			</main>
