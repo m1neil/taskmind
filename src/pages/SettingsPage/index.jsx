@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
+import { selectAuthUser } from '@/entities/session'
 import ProfileSection from './sections/ProfileSection'
 import NotificationsSection from './sections/NotificationsSection'
 import AppearanceSection from './sections/AppearanceSection'
 import IntegrationsSection from './sections/IntegrationsSection'
 import AiPreferencesSection from './sections/AiPreferencesSection'
 import AccountSection from './sections/AccountSection'
+import useNavigationMode from '@/shared/lib/useNavigationMode'
 import styles from './SettingsPage.module.scss'
 
 const sections = [
@@ -18,6 +21,11 @@ const sections = [
 
 export default function SettingsPage() {
 	const [active, setActive] = useState('profile')
+	const [drawerOpen, setDrawerOpen] = useState(false)
+	const mode = useNavigationMode()
+	const compact = mode === 'bottom'
+	const rail = mode === 'rail'
+	const user = useSelector(selectAuthUser)
 
 	useEffect(() => {
 		const targets = sections
@@ -63,6 +71,7 @@ export default function SettingsPage() {
 		const target = document.getElementById(id)
 		if (!target) return
 		setActive(id)
+		if (compact) setDrawerOpen(false)
 		const reduced = window.matchMedia(
 			'(prefers-reduced-motion: reduce)',
 		).matches
@@ -73,30 +82,65 @@ export default function SettingsPage() {
 		window.history.replaceState(null, '', `#${id}`)
 	}
 
+	const menu = (
+		<nav aria-label="Settings sections" className={`${styles.menuNav} ${compact ? styles.drawerNav : ''} ${rail ? styles.railNav : ''}`}>
+			{sections.map(section => (
+				<a
+					key={section.id}
+					href={`#${section.id}`}
+					aria-current={active === section.id ? 'true' : undefined}
+					onClick={event => go(event, section.id)}
+					className={rail && styles.railItem}
+				>
+					<i
+						className={`--icon-${section.icon}`}
+						aria-hidden="true"
+					/>
+					{!rail && section.label}
+				</a>
+			))}
+		</nav>
+	)
+
 	return (
-		<div className={styles.page}>
-			<aside className={styles.menu}>
-				<header className={styles.menuHead}>
+		<div className={`${styles.page} ${compact ? styles.compact : ''} ${rail ? styles.rail : ''}`}>
+			{compact && (
+				<header className={styles.compactHead}>
 					<h1>Settings</h1>
-					<p>Manage your preferences</p>
+					<button
+						type="button"
+						className={styles.menuToggle}
+						aria-label={drawerOpen ? 'Close menu' : 'Open menu'}
+						aria-expanded={drawerOpen}
+						aria-controls="settings-drawer"
+						onClick={() => setDrawerOpen(!drawerOpen)}
+					>
+						<i className={drawerOpen ? '--icon-x' : '--icon-menu'} aria-hidden="true" />
+					</button>
 				</header>
-				<nav aria-label="Settings sections" className={styles.menuNav}>
-					{sections.map(section => (
-						<a
-							key={section.id}
-							href={`#${section.id}`}
-							aria-current={active === section.id ? 'true' : undefined}
-							onClick={event => go(event, section.id)}
-						>
-							<i
-								className={`--icon-${section.icon}`}
-								aria-hidden="true"
-							/>
-							{section.label}
-						</a>
-					))}
-				</nav>
+			)}
+
+			<aside
+				id="settings-drawer"
+				className={`${styles.menu} ${compact ? styles.drawer : ''} ${rail ? styles.railMenu : ''} ${drawerOpen ? styles.drawerOpen : ''}`}
+				aria-label="Settings navigation"
+			>
+				{!compact && (
+					<header className={styles.menuHead}>
+						<h1>Settings</h1>
+						<p>Manage your preferences</p>
+					</header>
+				)}
+				{menu}
 			</aside>
+
+			{compact && drawerOpen && (
+				<div
+					className={styles.drawerOverlay}
+					aria-hidden="true"
+					onClick={() => setDrawerOpen(false)}
+				/>
+			)}
 
 			<div className={styles.content}>
 				<ProfileSection />
