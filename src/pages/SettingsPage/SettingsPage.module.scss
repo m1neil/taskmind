@@ -9,13 +9,12 @@
 }
 
 .menu {
-	position: sticky;
-	top: 26px;
 	align-self: start;
 	display: flex;
 	flex-direction: column;
 	gap: 26px;
 	padding-top: 2px;
+	height: 100%;
 }
 
 .menuHead {
@@ -63,7 +62,7 @@
 		color: white;
 	}
 
-	a[aria-current='true'] {
+	a[aria-current="true"] {
 		background: color-mix(in srgb, var(--accent-color) 16%, transparent);
 		color: color-mix(in srgb, var(--accent-color) 55%, white);
 		font-weight: 600;
@@ -84,6 +83,11 @@
 	flex-direction: column;
 	gap: 20px;
 	min-width: 0;
+	margin-top: 10px;
+	border-radius: 16px;
+	background: #0f1728;
+	padding: 20px;
+	width: 100%;
 }
 
 .card {
@@ -93,8 +97,8 @@
 	min-width: 0;
 	padding: 24px 28px;
 	border: 1px solid rgb(255 255 255 / 6%);
-	border-radius: 16px;
-	background: #0f1728;
+	border-radius: 12px;
+	background: #111828;
 	scroll-margin-top: 24px;
 }
 
@@ -259,11 +263,11 @@
 		background: #0c1222;
 	}
 
-	input[type='time'] {
+	input[type="time"] {
 		padding-right: 9px;
 	}
 
-	input[type='time']::-webkit-calendar-picker-indicator {
+	input[type="time"]::-webkit-calendar-picker-indicator {
 		cursor: pointer;
 		opacity: 0.6;
 	}
@@ -472,11 +476,11 @@
 		background-color 0.2s ease;
 }
 
-.switch[aria-checked='true'] {
+.switch[aria-checked="true"] {
 	background: var(--accent-color);
 }
 
-.switch[aria-checked='true'] span {
+.switch[aria-checked="true"] span {
 	background: white;
 	transform: translateX(20px);
 }
@@ -539,16 +543,16 @@
 		box-shadow 0.2s ease;
 }
 
-.themePreview[data-preview='dark'] {
+.themePreview[data-preview="dark"] {
 	background: #0b1020;
 }
 
-.themePreview[data-preview='light'] {
+.themePreview[data-preview="light"] {
 	border-color: rgb(255 255 255 / 22%);
 	background: #f4f6fb;
 }
 
-.themePreview[data-preview='system'] {
+.themePreview[data-preview="system"] {
 	background: linear-gradient(90deg, #0b1020 50%, #f4f6fb 50%);
 }
 
@@ -584,15 +588,14 @@
 	width: 38%;
 }
 
-.themePreview[data-preview='light'] .previewLine,
-.themePreview[data-preview='system'] .previewLine {
+.themePreview[data-preview="light"] .previewLine,
+.themePreview[data-preview="system"] .previewLine {
 	background: #c9d2e3;
 }
 
-.themeOption[aria-pressed='true'] .themePreview {
+.themeOption[aria-pressed="true"] .themePreview {
 	border-color: var(--accent-color);
-	box-shadow: 0 0 0 2px
-		color-mix(in srgb, var(--accent-color) 30%, transparent);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-color) 30%, transparent);
 }
 
 .themeLabel {
@@ -603,7 +606,7 @@
 	font-size: 12px;
 }
 
-.themeOption[aria-pressed='true'] .themeLabel {
+.themeOption[aria-pressed="true"] .themeLabel {
 	color: color-mix(in srgb, var(--accent-color) 55%, white);
 }
 
@@ -648,7 +651,7 @@
 		transform: translateY(-2px);
 	}
 
-	&[aria-pressed='true'] {
+	&[aria-pressed="true"] {
 		box-shadow:
 			0 0 0 2px #0f1728,
 			0 0 0 4px color-mix(in srgb, var(--swatch) 70%, transparent);
@@ -753,7 +756,7 @@
 	}
 }
 
-.sliderBlock input[type='range'] {
+.sliderBlock input[type="range"] {
 	width: 100%;
 	height: 5px;
 	margin: 4px 0;
@@ -925,8 +928,12 @@
 	border-bottom: 1px solid rgb(255 255 255 / 6%);
 	background: #0f1728;
 	position: sticky;
-	top: 0;
+	top: 15px;
 	z-index: 10;
+	border-radius: 8px;
+	@media (width < 992px) {
+		width: 100%;
+	}
 }
 .compactHead h1 {
 	font-size: 22px;
@@ -944,7 +951,9 @@
 	background: rgb(255 255 255 / 5%);
 	color: #c2cad8;
 	font-size: 20px;
-	transition: background-color 0.2s ease, color 0.2s ease;
+	transition:
+		background-color 0.2s ease,
+		color 0.2s ease;
 }
 .menuToggle:hover {
 	background: var(--accent-color);
@@ -1005,12 +1014,12 @@
 	background: rgb(255 255 255 / 5%);
 	color: white;
 }
-.drawerNav a[aria-current='true'] {
+.drawerNav a[aria-current="true"] {
 	background: color-mix(in srgb, var(--accent-color) 16%, transparent);
 	color: color-mix(in srgb, var(--accent-color) 55%, white);
 	font-weight: 600;
 }
-.drawerNav a[aria-current='true'] i {
+.drawerNav a[aria-current="true"] i {
 	color: color-mix(in srgb, var(--accent-color) 60%, white);
 }
 
@@ -1048,10 +1057,10 @@
 .railItem:hover {
 	background: rgb(255 255 255 / 5%);
 }
-.railItem[aria-current='true'] {
+.railItem[aria-current="true"] {
 	background: color-mix(in srgb, var(--accent-color) 16%, transparent);
 }
-.railItem[aria-current='true'] i {
+.railItem[aria-current="true"] i {
 	color: color-mix(in srgb, var(--accent-color) 60%, white);
 }
 
@@ -1072,11 +1081,15 @@
 .compact .content {
 	padding: 16px 12px 32px;
 	gap: 16px;
+	margin-top: 10px;
+	border-radius: 12px;
+	background: #0f1728;
 }
 .compact .card {
 	padding: 20px 16px;
-	border-radius: 12px;
+	border-radius: 10px;
 	gap: 16px;
+	background: #111828;
 }
 .compact .cardHead h2 {
 	font-size: 17px;
@@ -1183,4 +1196,7 @@
 }
 .rail .content {
 	padding: 24px 28px 64px;
+	margin-top: 10px;
+	border-radius: 16px;
+	background: #0f1728;
 }

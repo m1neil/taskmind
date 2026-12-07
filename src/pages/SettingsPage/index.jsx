@@ -115,7 +115,7 @@ export default function SettingsPage() {
 						aria-controls="settings-drawer"
 						onClick={() => setDrawerOpen(!drawerOpen)}
 					>
-						<i className={drawerOpen ? '--icon-x' : '--icon-menu'} aria-hidden="true" />
+						<i className={drawerOpen ? '--icon-x' : '--icon-arrow-right'} aria-hidden="true" />
 					</button>
 				</header>
 			)}
