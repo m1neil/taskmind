@@ -19,3 +19,11 @@
 .message .changes { width:100%; }
 .compose textarea { flex:1; min-width:0; resize:none; padding:9px; background:#101727; border:1px solid #ffffff26; color:inherit; border-radius:8px; }
 .hint { font-size:13px; color:#bcaeff; }
+@media (max-width: 767px) {
+	.changes li span { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 6px; }
+	.changes li span del { grid-column:1 / -1; }
+	.changes li span i { grid-column:1; }
+	.changes li span em { grid-column:2; }
+	.actions { flex-wrap:wrap; flex-direction:column; }
+	.actions button { flex:1 1 0; width:100%; }
+}

@@ -182,6 +182,9 @@
 .summary > h2 {
 	text-align: center;
 }
+.summary button:disabled {
+	opacity: 0.55;
+}
 .ring {
 	width: 142px;
 	aspect-ratio: 1;
@@ -213,6 +216,7 @@
 	background: #171e31;
 	padding: 16px;
 }
+.stats { display: contents; }
 .stat i {
 	color: #9f88ff;
 	margin-right: 5px;
@@ -279,3 +283,75 @@
 		animation: none;
 	}
 }
+.compact { display: block; min-height: 0; }
+.compact .main { padding: 16px 12px 24px; gap: 10px; }
+.compact .heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.compact .heading h1 { margin: 0; font-size: 24px; }
+.todayBtn {
+	min-height: 42px;
+	padding: 0 16px;
+	border-radius: 9px;
+	background: #211b3c;
+	color: #c3b5ff;
+	font-size: 13px;
+	font-weight: 600;
+}
+.compact .nav {
+	display: grid;
+	grid-template-columns: 48px minmax(0, 1fr) 48px;
+	gap: 8px;
+	align-items: center;
+	margin: 10px 0 6px;
+}
+.compact .nav > button { min-height: 48px; padding: 0; border-radius: 10px; font-size: 18px; }
+.compact .nav > button:last-child { margin-left: 0; }
+.compact .nav > div { min-width: 0; }
+.compact .nav > div > button { min-height: 48px; padding: 4px 8px; font-size: 13px; }
+.compact .card { gap: 8px; padding: 12px 12px 13px 14px; border-radius: 12px; }
+.compact .card strong { font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.compact .pendingRow strong { overflow-wrap: anywhere; }
+.compact .top { flex-wrap: wrap; gap: 6px 8px; }
+.compact .top i { min-width: 10px; }
+.compact .top small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.compact .meta { flex-wrap: wrap; gap: 4px 8px; }
+.compact .priority { white-space: nowrap; }
+.compact .rest { min-height: 44px; padding: 9px 12px; }
+.compact .allDay,
+.compact .pending { padding: 12px; border-radius: 12px; }
+.compact .allDay button { min-height: 44px; padding: 8px 10px; }
+.compact .pendingRow { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 0; }
+.compact .pendingRow > button:first-child { min-height: 44px; }
+.compact .skeleton { gap: 8px; }
+.compact .skeleton > div { min-height: 76px; }
+.compact .compactSummary > .skeleton { grid-column: 1 / -1; }
+.compact .compactSummary {
+	position: static;
+	height: auto;
+	overflow: visible;
+	margin: 2px 0;
+	padding: 14px;
+	display: grid;
+	grid-template-columns: 96px minmax(0, 1fr);
+	grid-template-areas:
+		'title title'
+		'ring stats'
+		'replan replan'
+		'ask ask'
+		'insights insights';
+	gap: 12px;
+	align-items: center;
+	background: #161e30;
+	border: 1px solid #ffffff12;
+	border-radius: 12px;
+}
+.compact .compactSummary > h2 { grid-area: title; text-align: left; font-size: 15px; }
+.compact .compactSummary .ring { grid-area: ring; width: 96px; margin: 0; padding: 6px; }
+.compact .compactSummary .ring strong { font-size: 22px; }
+.compact .compactSummary .stats { grid-area: stats; display: grid; gap: 6px; min-width: 0; }
+.compact .compactSummary .stat { padding: 9px 11px; }
+.compact .compactSummary .stat small { margin-top: 2px; font-size: 11px; }
+.compact .compactSummary .replan { grid-area: replan; margin: 0; }
+.compact .compactSummary .ask { grid-area: ask; }
+.compact .compactSummary .insights { grid-area: insights; margin: 0; padding-top: 10px; border-top: 1px solid #ffffff14; }
+.compact .compactSummary .insights summary { cursor: pointer; padding: 6px 0; font-size: 13px; color: #c2b8d7; }
+.compact .compactSummary .insights p { margin-top: 8px; }

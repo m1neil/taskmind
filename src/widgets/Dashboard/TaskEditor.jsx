@@ -17,7 +17,7 @@ export default function TaskEditor({task,draft,field,categories,categoryError,ne
 			const result=await refine({title:draft.title,description:draft.description,minutes:Number(draft.minutes)||null}).unwrap()
 			field('title',result.title);field('minutes',result.minutes)
 			setNotice(result.assumption||'Draft updated. Review the title and duration before saving.')
-		}catch(e){setNotice(e.status===429?'Too many requests. Please try again in a minute.':'Could not refine the task. Your draft has been kept.')}
+		}catch(e){setNotice(e.status===429?'Too many requests. Please try again in a minute.':[502,503,504].includes(e.status)?'The AI service is busy right now. Your draft has been kept. Please retry.':'Could not refine the task. Your draft has been kept.')}
 	}
 	const tag=draft.pendingTag??''
 	const setTag=value=>field('pendingTag',value)

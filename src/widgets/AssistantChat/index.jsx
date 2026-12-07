@@ -15,6 +15,7 @@ const zone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone
 const time=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`
 const range=(a,b)=>`${time(a)}–${time(b)}`
 const reason=e=>({409:'This proposal is out of date. Ask for a new preview.',429:'Too many requests. Try again in a minute.',
+	502:'The AI service is busy right now. Please retry in a moment.',
 	503:'The assistant is unavailable right now.',504:'The assistant timed out. Please retry.'}[e?.status]??'The request could not be completed. Please retry.')
 
 function Load({date,account}) {
