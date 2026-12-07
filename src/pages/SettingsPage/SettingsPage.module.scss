@@ -913,12 +913,9 @@
 	}
 }
 
-.compact {
-	display: flex;
-	flex-direction: column;
-	min-height: 100dvh;
-}
-.compact .compactHead {
+/* Compact (phone) — top-level classes for CSS Modules export */
+
+.compactHead {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -930,13 +927,13 @@
 	top: 0;
 	z-index: 10;
 }
-.compact .compactHead h1 {
+.compactHead h1 {
 	font-size: 22px;
 	font-weight: 700;
 	color: white;
 	margin: 0;
 }
-.compact .menuToggle {
+.menuToggle {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -948,15 +945,15 @@
 	font-size: 20px;
 	transition: background-color 0.2s ease, color 0.2s ease;
 }
-.compact .menuToggle:hover {
+.menuToggle:hover {
 	background: var(--accent-color);
 	color: white;
 }
-.compact .menuToggle:focus-visible {
+.menuToggle:focus-visible {
 	outline: 2px solid var(--accent-color);
 	outline-offset: 2px;
 }
-.compact .menu {
+.drawer {
 	position: fixed;
 	top: 0;
 	right: 0;
@@ -974,21 +971,21 @@
 	padding: 16px 12px 24px;
 	overflow-y: auto;
 }
-.compact .menu.drawerOpen {
+.drawer.drawerOpen {
 	transform: translateX(0);
 }
-.compact .drawerOverlay {
+.drawerOverlay {
 	position: fixed;
 	inset: 0;
 	background: rgb(0 0 0 / 50%);
 	z-index: 40;
 }
-.compact .drawerNav {
+.drawerNav {
 	flex-direction: column;
 	gap: 4px;
 	padding-top: 8px;
 }
-.compact .drawerNav a {
+.drawerNav a {
 	display: flex;
 	align-items: center;
 	gap: 12px;
@@ -999,21 +996,77 @@
 	font-size: 15px;
 	font-weight: 500;
 }
-.compact .drawerNav a i {
+.drawerNav a i {
 	font-size: 20px;
 	color: #7f8a9f;
 }
-.compact .drawerNav a:hover {
+.drawerNav a:hover {
 	background: rgb(255 255 255 / 5%);
 	color: white;
 }
-.compact .drawerNav a[aria-current='true'] {
+.drawerNav a[aria-current='true'] {
 	background: color-mix(in srgb, var(--accent-color) 16%, transparent);
 	color: color-mix(in srgb, var(--accent-color) 55%, white);
 	font-weight: 600;
 }
-.compact .drawerNav a[aria-current='true'] i {
+.drawerNav a[aria-current='true'] i {
 	color: color-mix(in srgb, var(--accent-color) 60%, white);
+}
+
+/* Rail (tablet landscape) — top-level classes for CSS Modules export */
+
+.railMenu {
+	width: 64px;
+	padding-top: 4px;
+	gap: 16px;
+}
+.railBrand {
+	padding: 0 4px 12px;
+	opacity: 0;
+	pointer-events: none;
+	height: 0;
+	overflow: hidden;
+}
+.railNav {
+	flex-direction: column;
+	align-items: center;
+}
+.railItem {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border-radius: 10px;
+}
+.railItem i {
+	font-size: 20px;
+	margin: 0;
+}
+.railItem:hover {
+	background: rgb(255 255 255 / 5%);
+}
+.railItem[aria-current='true'] {
+	background: color-mix(in srgb, var(--accent-color) 16%, transparent);
+}
+.railItem[aria-current='true'] i {
+	color: color-mix(in srgb, var(--accent-color) 60%, white);
+}
+
+/* Compact (phone) — variant styles when .compact is on the page */
+
+.compact {
+	display: flex;
+	flex-direction: column;
+	min-height: 100dvh;
+}
+.compact .compactHead,
+.compact .menuToggle,
+.compact .drawer,
+.compact .drawerOverlay,
+.compact .drawerNav {
+	/* These are already styled above as top-level classes */
 }
 .compact .content {
 	padding: 16px 12px 32px;
@@ -1112,52 +1165,16 @@
 	width: 100%;
 }
 
+/* Rail (tablet landscape) — variant styles when .rail is on the page */
+
 .rail {
 	grid-template-columns: 64px minmax(0, 1fr);
 }
-.rail .menu {
-	width: 64px;
-	padding-top: 4px;
-	gap: 16px;
-}
-.rail .menuHead {
-	padding: 0 4px 12px;
-	opacity: 0;
-	pointer-events: none;
-	height: 0;
-	overflow: hidden;
-}
-.rail .railMenu {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-}
-.rail .railNav {
-	flex-direction: column;
-	gap: 4px;
-	width: 100%;
-}
+.rail .railMenu,
+.rail .railBrand,
+.rail .railNav,
 .rail .railItem {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	width: 44px;
-	height: 44px;
-	padding: 0;
-	border-radius: 10px;
-}
-.rail .railItem i {
-	font-size: 20px;
-	margin: 0;
-}
-.rail .railItem:hover {
-	background: rgb(255 255 255 / 5%);
-}
-.rail .railItem[aria-current='true'] {
-	background: color-mix(in srgb, var(--accent-color) 16%, transparent);
-}
-.rail .railItem[aria-current='true'] i {
-	color: color-mix(in srgb, var(--accent-color) 60%, white);
+	/* These are already styled above as top-level classes */
 }
 .rail .content {
 	padding: 24px 28px 64px;
