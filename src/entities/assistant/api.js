@@ -1,4 +1,5 @@
 import { baseApi } from '@/shared/api/baseApi'
+import { sendChatMessage } from './sendChatMessage'
 
 export const chatApi = baseApi.injectEndpoints({endpoints: build => ({
 	refineTask:build.mutation({query:body=>({url:'assistant/task-preview',method:'POST',body})}),
@@ -20,7 +21,7 @@ export const chatApi = baseApi.injectEndpoints({endpoints: build => ({
 		providesTags:(_,__,{threadId})=>[{type:'Conversation',id:threadId}],
 	}),
 	sendMessage:build.mutation({
-		query:({body})=>({url:'assistant/messages',method:'POST',body}),
+		queryFn:sendChatMessage,
 		// A text confirmation returns a receipt turn and changes cards on the previous turn.
 		invalidatesTags:(turn,_,{account,body})=>turn?[{type:'Threads',id:account},...(turn.actions.length===0?[{type:'Conversation',id:body.threadId},'Tasks','Analytics']:[])]:[],
 		async onQueryStarted({account,body},{dispatch,queryFulfilled}) {

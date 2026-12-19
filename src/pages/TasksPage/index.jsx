@@ -25,7 +25,9 @@ import s from './TasksPage.module.scss'
 const TasksPage = () => {
 	const dispatch = useDispatch()
 	const [update, mutation] = useUpdateTaskMutation()
-	const [preferences, setPreferences] = useStoredState('taskmind.tasks.view', { view: 'list' })
+	const [preferences, setPreferences] = useStoredState('taskmind.tasks.view', {
+		view: 'list',
+	})
 	const view = preferences.view === 'board' ? 'board' : 'list'
 	const [search, setSearch] = useState('')
 	const [queryText, setQueryText] = useState('')
@@ -42,12 +44,13 @@ const TasksPage = () => {
 	const [paramsInUrl, setParamsInUrl] = useSearchParams()
 	const when = paramsInUrl.get('when') || 'all'
 	const todayOnly = when === 'today'
-	const changeWhen = value => setParamsInUrl(prev => {
-		const next = new URLSearchParams(prev)
-		if (value === 'all') next.delete('when')
-		else next.set('when', value)
-		return next
-	})
+	const changeWhen = value =>
+		setParamsInUrl(prev => {
+			const next = new URLSearchParams(prev)
+			if (value === 'all') next.delete('when')
+			else next.set('when', value)
+			return next
+		})
 	const [dialog, setDialog] = useState(null)
 	const drafts = useRef(new Map())
 	const params = {
@@ -60,7 +63,9 @@ const TasksPage = () => {
 	}
 	const tasksQuery = useGetTasksQuery(params)
 	const allTasks = tasksQuery.currentData ?? []
-	const tasks = todayOnly ? allTasks.filter(task => dayKey(task.dueAt) === dayKey(new Date())) : allTasks
+	const tasks = todayOnly
+		? allTasks.filter(task => dayKey(task.dueAt) === dayKey(new Date()))
+		: allTasks
 	const { data: categories = [] } = useGetCategoriesQuery()
 
 	const open = (key, params) =>
@@ -92,7 +97,10 @@ const TasksPage = () => {
 	const moveTask = changeStatus
 
 	return (
-		<div className={s.page} data-view={view}>
+		<div
+			className={s.page}
+			data-view={view}
+		>
 			<header className={s.head}>
 				<h1>Tasks</h1>
 				<div

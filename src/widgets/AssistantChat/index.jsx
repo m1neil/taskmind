@@ -1,22 +1,25 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from 'react'
 import { useSelector } from 'react-redux'
 import { Link, useSearchParams } from 'react-router'
 import { selectAuthUser } from '@/entities/session'
 import { chatApi } from '@/entities/assistant/api'
+import { httpStatus } from '@/entities/assistant/sendChatMessage'
 import { useGetEventsQuery,useGetTasksQuery } from '@/entities/task'
 import Button from '@/widgets/form/Button'
 import Select from '@/widgets/form/Select'
-import EventDialog from '@/pages/CalendarPage/EventDialog'
-import TaskDialog from '@/widgets/Dashboard/TaskDialog'
 import { mentionedTasks, tasksByTitle } from './replyTasks'
 import s from './chat.module.scss'
+import Proposal from './Proposal'
+
+const EventDialog=lazy(()=>import('@/pages/CalendarPage/EventDialog'))
+const TaskDialog=lazy(()=>import('@/widgets/Dashboard/TaskDialog'))
 
 const zone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone
 const time=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`
 const range=(a,b)=>`${time(a)}–${time(b)}`
 const reason=e=>({409:'This proposal is out of date. Ask for a new preview.',429:'Too many requests. Try again in a minute.',
-	502:'The AI service is busy right now. Please retry in a moment.',
-	503:'The assistant is unavailable right now.',504:'The assistant timed out. Please retry.'}[e?.status]??'The request could not be completed. Please retry.')
+	502:'The assistant could not return a usable response. Please try again.',
+	503:'The assistant is unavailable right now.',504:'The assistant timed out. Please retry.'}[httpStatus(e)]??'The request could not be completed. Please retry.')
 
 function Load({date,account}) {
 	const {currentData}=chatApi.useChatDayQuery({date,timeZone:zone(),account})
@@ -57,7 +60,9 @@ function Detail({target,close}) {
 	const query=task?tasks:events
 	const item=query.currentData?.find(i=>i.id===target.id)
 	if(!item)return <p role="status">{query.isFetching?'Opening…':'This item is unavailable.'} <button onClick={close}>Close</button></p>
-	return task?<TaskDialog task={item} onClose={close}/>:<EventDialog event={item} onClose={close}/>
+	return <Suspense fallback={<p role="status">Opening…</p>}>
+		{task?<TaskDialog task={item} onClose={close}/>:<EventDialog event={item} onClose={close}/>}
+	</Suspense>
 }
 
 function BatchSchedule({batch,compact}) {
@@ -103,17 +108,19 @@ function Action({action,onOpen,onRefresh,refreshing,compact}) {
 	</div>
 }
 
-function TurnActions({turn,latest,compact,onOpen,refreshing,onRefresh}) {
-	const [apply,state]=chatApi.useConfirmActionsMutation()
-	const ids=turn.actions.filter(a=>a.kind==='task'&&a.status==='proposed').map(a=>a.id)
-	return <fieldset disabled={state.isLoading} className={s.actionGroup}>
-		{ids.length>1&&<div className={s.bulk}>
-			<Button text={`Create all ${ids.length} tasks`} onClick={()=>apply({actionIds:ids})}/>
-			{latest&&<small>Or reply “Confirm all tasks”.</small>}
-		</div>}
-		{state.error&&<small role="alert">{reason(state.error)}</small>}
-		<div className={s.cards}>{turn.actions.map(a=><Action key={a.id} action={a} {...{onOpen,compact,refreshing,onRefresh}}/>)}</div>
-	</fieldset>
+function TurnActions({turn,compact,onOpen,refreshing,onRefresh}) {
+	const groups=new Map()
+	for(const a of turn.actions){
+		const key=a.status==='proposed' && ['task','event'].includes(a.kind)?a.kind:a.id
+		if(!groups.has(key))groups.set(key,[])
+		groups.get(key).push(a)
+	}
+	return <div className={s.cards}>{Array.from(groups,([key,actions])=>{
+		const a=actions[0]
+		return a.status==='proposed' && ['add_subtasks','task','event'].includes(a.kind)
+			? <Proposal key={key} {...{actions,onRefresh,refreshing}} describeError={reason}/>
+			: <Action key={key} action={a} {...{onOpen,compact,refreshing,onRefresh}}/>
+	})}</div>
 }
 
 export default function AssistantChat({compact=false,inputRef}) {

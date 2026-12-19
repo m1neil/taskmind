@@ -20,24 +20,32 @@ const LoginForm = () => {
 	const form = useLogin()
 	const {
 		fields: { errors },
+		formState: { isSubmitting },
 		handleSubmit,
 		register,
 	} = form
 	const dispatch = useDispatch()
-	const [loginMutation, { isLoading: isLogging, error, reset }] = useLoginMutation()
-	const loginError = error?.status === 401
-		? error.data?.error?.message || 'Invalid email or password.'
-		: 'Unable to log in. Please try again.'
-	const clearLoginError = () => { if (error) reset() }
+	const [loginMutation, { error, reset }] = useLoginMutation()
+	const loginError =
+		error?.status === 401
+			? error.data?.error?.message || 'Invalid email or password.'
+			: 'Unable to log in. Please try again.'
+	const clearLoginError = () => {
+		if (error) reset()
+	}
 
 	const submit = async userData => {
+		// Warm the lazy route while the server checks the credentials.
+		void import('@/pages/HomePage/index.jsx').catch(() => {})
 		const { data } = await loginMutation(userData)
 		if (!data) return
 		const { accessToken, refreshToken, ...user } = data
 		if (user?.userId) {
 			saveLoginToken(refreshToken, userData.rememberMe)
 			dispatch(setCredentials({ accessToken, user }))
-			navigate(frontRoutes.pages.mainLayout.HomePage.navigationPath)
+			await navigate(frontRoutes.pages.mainLayout.HomePage.navigationPath, {
+				replace: true,
+			})
 		}
 	}
 
@@ -70,13 +78,18 @@ const LoginForm = () => {
 						{...register('email', { onChange: clearLoginError })}
 					/>
 					<Input
+						noLevelPassword
 						label="Password"
 						icon="--icon-lock"
 						type="password"
 						error={errors.password?.message}
 						{...register('password', { onChange: clearLoginError })}
 					/>
-					{error && <div role="alert"><FormError text={loginError} /></div>}
+					{error && (
+						<div role="alert">
+							<FormError text={loginError} />
+						</div>
+					)}
 					<div className={stl['form-line']}>
 						<Checkbox
 							notLineThrough
@@ -91,10 +104,10 @@ const LoginForm = () => {
 					</div>
 					<Button
 						fullWidth
-						disabled={!!Object.entries(errors).length || isLogging}
+						disabled={!!Object.entries(errors).length || isSubmitting}
 						size="big"
 						type="submit"
-						text="Log In"
+						text={isSubmitting ? 'Logging in…' : 'Log In'}
 					/>
 				</Form>
 			</FormBlock>

@@ -4,7 +4,15 @@ import styles from './Input.module.scss'
 import Error from '@/widgets/form/Error/index'
 import LevelPassword from '../LevelPassword'
 
-const Input = ({ label, hint, error, icon, type, ...rest }) => {
+const Input = ({
+	label,
+	hint,
+	error,
+	icon,
+	type,
+	noLevelPassword,
+	...rest
+}) => {
 	const { control } = useFormContext()
 	const [isShowPass, setIsShowPass] = useState(false)
 	const isPassword = rest.name === 'password'
@@ -42,7 +50,7 @@ const Input = ({ label, hint, error, icon, type, ...rest }) => {
 					</button>
 				)}
 			</div>
-			{isPassword && !error && value.length >= 8 && (
+			{!noLevelPassword && isPassword && !error && value.length >= 8 && (
 				<LevelPassword password={value} />
 			)}
 			{hint && isPassword && !error && value.length < 8 ? (

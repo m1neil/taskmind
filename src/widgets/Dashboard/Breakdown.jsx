@@ -28,7 +28,6 @@ export default function Breakdown({
 	async function submit(e) {
 		e.preventDefault()
 		if (prompt.trim() && !isLoading) {
-			setPlan({ prompt, rows: [], chosen: [] })
 			const result = await generate(prompt.trim())
 			if (result.data) setPlan({ prompt, rows: result.data, chosen: [] })
 		}
@@ -73,9 +72,7 @@ export default function Breakdown({
 			</small>
 			{error ? (
 				<p role="alert">
-					{[502, 503, 504].includes(error.status)
-						? 'The AI service is busy right now. Please retry in a moment.'
-						: error.data?.detail || 'Generation unavailable. Try again.'}
+					{error.data?.detail || 'Could not generate subtasks. Try again.'}
 				</p>
 			) : (
 				!rows.length && (
