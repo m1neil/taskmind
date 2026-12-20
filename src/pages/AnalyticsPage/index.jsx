@@ -301,9 +301,9 @@ export default function AnalyticsPage() {
 					label="Completed"
 					value={completionRate}
 					hint={
-						summary.createdTasks === 0
-							? 'No tasks were created this week'
-							: `${summary.completedCreatedTasks} of ${summary.createdTasks} tasks created this week are done`
+						summary.trackedTasks === 0
+							? 'No tasks were created or completed this week'
+							: `${summary.completedTrackedTasks} of ${summary.trackedTasks} tasks created or completed this week are done`
 					}
 				/>
 				<Metric
