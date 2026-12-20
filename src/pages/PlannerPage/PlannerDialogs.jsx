@@ -124,8 +124,9 @@ export function AssistantDialog({ date, tasks, events, plan, project, accept, on
 						const slot=proposal.slot
 						const meeting=proposal.meeting
 						if(meeting){
-							diff.rows=diff.rows.filter(r=>r.key!=='event:preview-meeting')
-							diff.rows.unshift({key:'meeting',title:meeting.title,from:'Not scheduled',to:slotLabel(meeting.date,meeting)})
+							const source=meeting.source
+							diff.rows=diff.rows.filter(r=>r.key!==`event:${source?.id??'preview-meeting'}`)
+							diff.rows.unshift({key:'meeting',title:meeting.title,from:source?slotLabel(source.date,source):'Not scheduled',to:slotLabel(meeting.date,meeting)})
 						}
 						if(slot){
 							const key=`task:${slot.taskId}`

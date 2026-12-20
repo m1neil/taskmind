@@ -163,7 +163,7 @@ export default function PlannerPage() {
 			const move=moves.get(t.id)
 			return move?{...t,plannedDate:move.date,plannedStart:clock(move.start),estimatedTimeMinutes:move.end-move.start}:t
 		}),
-			events:meeting?[...inputs.events,{...meeting,id:'preview-meeting',startTime:clock(meeting.start),endTime:clock(meeting.end)}]:inputs.events})
+			events:meeting?[...inputs.events.filter(e=>e.id!==meeting.source?.id),{...meeting,id:meeting.source?.id??'preview-meeting',startTime:clock(meeting.start),endTime:clock(meeting.end)}]:inputs.events})
 	}
 	const summary = loading
 		? <aside className={`${s.summary} ${compact?s.compactSummary:''}`}><LoadingCards summary/></aside>
