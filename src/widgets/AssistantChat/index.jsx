@@ -80,6 +80,7 @@ function Action({action,onOpen,onRefresh,refreshing,compact}) {
 	const [option,setOption]=useState(null)
 	const {data:d,kind,status}=action, meeting=d.schedule?.meeting
 	const batch=d.batch??d.options?.find(o=>o.mode===option)
+	const move=option==='free'&&d.alternative?d.alternative:d.schedule
 	async function run(operation) {
 		setError('')
 		try { await operation.unwrap() } catch(e){setError(reason(e));setStale(e?.status===409)}
@@ -99,6 +100,12 @@ function Action({action,onOpen,onRefresh,refreshing,compact}) {
 	return <div className={s.card} data-kind={kind}>
 		<small>{subtasks?'Subtasks':kind==='moveAll'?'Group schedule change':kind==='move'?'Schedule change':kind==='event'?'Calendar event':'Task'} · {applied?(subtasks?'Added':d.batch||kind==='move'?'Applied':'Created'):status==='dismissed'?'Dismissed':stale?'Outdated':'Proposed'}</small>
 		<strong>{d.title}</strong>
+		{d.alternative&&status==='proposed'&&<div className={s.controls}>
+			{[['cascade','Keep requested time',d.schedule],['free','Use free time',d.alternative]].map(([key,label,p])=>
+				<Button key={key} border={option!==key} aria-pressed={option===key} disabled={app.isLoading||dis.isLoading}
+					text={`${label} · ${range(p.slot.start,p.slot.end)}`} onClick={()=>setOption(key)}/>)}
+		</div>}
+		{move?.shifted?.map(m=><span key={m.taskId}>{m.title}: {range(m.previousStart,m.previousStart+m.end-m.start)} → {range(m.start,m.end)}</span>)}
 		{d.conflict&&<><span>Staying on {d.conflict.source} if only the tasks that fit are moved: {d.conflict.blocked.map(t=>t.title).join(', ')}</span>
 			{status==='proposed'&&!stale&&<div className={s.controls}>{d.options.map(o=><Button key={o.mode} type="button" border={option!==o.mode} aria-pressed={option===o.mode}
 				disabled={app.isLoading||dis.isLoading} text={o.mode==='spread'?'Preview across days':`Preview only the ${o.slots.length} that fit`} onClick={()=>setOption(o.mode)}/>)}</div>}</>}
@@ -106,11 +113,11 @@ function Action({action,onOpen,onRefresh,refreshing,compact}) {
 			{d.receipt.events.length>0&&<span>Calendar events kept: {d.receipt.events.join(', ')}</span>}</>}
 		{batch?<><span>From {batch.source} · {batch.slots.length} tasks</span><BatchSchedule batch={batch} compact={compact}/></>:
 			d.conflict||subtasks?null:
-			<span>{[d.from&&`From ${d.from} →`,d.date??'No deadline',d.allDay?'All day':d.start!=null&&range(d.start,d.end),d.minutes&&`${d.estimated?'≈ ':''}${d.minutes} min`,d.priority&&`${d.priority} priority`].filter(Boolean).join(' · ')}</span>}
+			<span>{[d.from&&`From ${d.from} →`,d.date??'No deadline',d.allDay?'All day':d.start!=null&&range(move?.slot?.start??d.start,move?.slot?.end??d.end),d.minutes&&`${d.estimated?'≈ ':''}${d.minutes} min`,d.priority&&`${d.priority} priority`].filter(Boolean).join(' · ')}</span>}
 		{meeting&&<span>Meeting: {meeting.title} · {meeting.date} · {range(meeting.start,meeting.end)}</span>}
 		{d.subtasks&&d.subtasks.length>0&&<ul className={s.subtasks}>{d.subtasks.map((st,i)=><li key={i}>{st.title}</li>)}</ul>}
 		{status==='proposed'&&<div className={s.controls}>{stale?<Button text="New preview" disabled={refreshing} onClick={onRefresh}/>:
-			(!d.conflict||batch)&&<Button text={batch?`Move ${batch.slots.length} tasks`:subtasks?'Add subtasks':kind==='move'?'Apply changes':`Create ${kind}`} disabled={app.isLoading||dis.isLoading} onClick={()=>run(apply({actionIds:[action.id],option}))}/>}
+			(!d.conflict||batch)&&<Button text={batch?`Move ${batch.slots.length} tasks`:subtasks?'Add subtasks':kind==='move'?'Apply changes':`Create ${kind}`} disabled={app.isLoading||dis.isLoading||(d.alternative&&!option)} onClick={()=>run(apply({actionIds:[action.id],option}))}/>}
 			<button disabled={app.isLoading||dis.isLoading} onClick={()=>run(dismiss(action.id))}>Dismiss</button></div>}
 		{applied&&<div className={s.controls}>{action.taskId&&<button onClick={()=>onOpen({type:'task',id:action.taskId})}>Open task →</button>}
 			{action.eventId&&<button onClick={()=>onOpen({type:'event',id:action.eventId,date:meeting?.date??d.date})}>Open event →</button>}</div>}

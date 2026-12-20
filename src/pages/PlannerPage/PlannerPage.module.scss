@@ -75,6 +75,34 @@
 .card:hover {
 	background: #1c263c;
 }
+.timelineCard {
+	position: relative;
+	display: grid;
+	&:has(.moveButton) .meta { padding-right: 65px; }
+}
+.moveButton {
+	position: absolute;
+	right: 12px;
+	bottom: 7px;
+	padding: 8px 12px;
+	border-radius: 6px;
+	background: #302747;
+	color: #ddd4ff;
+}
+.movePanel {
+	display: grid;
+	gap: 12px;
+	padding: 16px;
+	background: #171f31;
+	border-radius: 10px;
+	fieldset, .moveTimeline { display: grid; min-width: 0; gap: 8px; }
+	.moveTimeline button, footer button, p button { padding: 9px 12px; border-radius: 6px; background: #252d42; color: inherit; }
+	button:disabled { opacity: .55; }
+	button[data-free='true'] { background: #233d38; color: #a3efcc; }
+	.moveTimeline button { text-align: left; }
+	footer { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+	footer button:last-child { background: var(--accent-color); color: white; }
+}
 .top,
 .meta,
 .rest,

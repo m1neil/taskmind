@@ -3,39 +3,13 @@ import ChangeCard from './ChangeCard'
 import { comparePlans, fromDayDto, slotLabel } from './schedulePreview'
 import chat from './Rescheduling.module.scss'
 import { Link } from 'react-router'
-import { baseApi } from '@/shared/api/baseApi'
+import { plannerApi as api } from './plannerApi'
 import { useUpdateTaskMutation } from '@/entities/task'
 import { taskBody } from '@/entities/task/model/dashboard'
 import { Modal } from '@/pages/CalendarPage/EventDialog'
 import Button from '@/widgets/form/Button'
 import SchedulePicker from '@/widgets/form/SchedulePicker'
 import s from './PlannerPage.module.scss'
-
-const api = baseApi.injectEndpoints({
-	endpoints: build => ({
-		plannerDay: build.query({
-			query: params => ({ url: 'planner/day', params }),
-		}),
-		askPlanner: build.mutation({
-			query: body => ({ url: 'planner/assistant', method: 'POST', body }),
-		}),
-		previewSchedule: build.mutation({
-			query: body => ({
-				url: 'planner/scheduling/preview',
-				method: 'POST',
-				body,
-			}),
-		}),
-		applySchedule: build.mutation({
-			query: body => ({
-				url: 'planner/scheduling/apply',
-				method: 'POST',
-				body,
-			}),
-			invalidatesTags: ['Events', 'Tasks', 'Analytics'],
-		}),
-	}),
-})
 
 export function EstimateDialog({ task, onClose }) {
 	const [value, setValue] = useState(task.estimatedTimeMinutes ?? '')
@@ -126,7 +100,8 @@ export function AssistantDialog({ date, tasks, events, plan, project, accept, on
 		if(busy)return
 		setError('')
 		setInstruction('')
-		append({user:true,text:text || 'Analyze this day'})
+		const pendingMessage = {user:true,text:text || 'Analyze this day'}
+		append(pendingMessage)
 		const params = {
 			date,
 			timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
@@ -142,10 +117,12 @@ export function AssistantDialog({ date, tasks, events, plan, project, accept, on
 				}).unwrap()
 				if (result.outcome !== 'other') {
 					if(result.proposal){
-						const next=project(result.proposal)
+						const choices=[]
+						for(const proposal of [result.proposal,result.alternative].filter(Boolean)){
+						const next=project(proposal)
 						const diff=comparePlans(plan,next,tasks,events)
-						const slot=result.proposal.slot
-						const meeting=result.proposal.meeting
+						const slot=proposal.slot
+						const meeting=proposal.meeting
 						if(meeting){
 							diff.rows=diff.rows.filter(r=>r.key!=='event:preview-meeting')
 							diff.rows.unshift({key:'meeting',title:meeting.title,from:'Not scheduled',to:slotLabel(meeting.date,meeting)})
@@ -164,7 +141,14 @@ export function AssistantDialog({ date, tasks, events, plan, project, accept, on
 							diff.rows=diff.rows.filter(r=>r.key!==key)
 							if(from!==slotLabel(slot.date,slot))diff.rows.unshift({key,title:slot.title,from,to:slotLabel(slot.date,slot)})
 						}
-						append({text:result.summary||(diff.rows.length?'Review the proposed schedule.':'Your schedule is already up to date.'),preview:diff.rows.length?diff:null,proposal:result.proposal})
+						for(const move of proposal.shifted??[]){
+							const key=`task:${move.taskId}`
+							diff.rows=diff.rows.filter(row=>row.key!==key)
+							diff.rows.push({key,title:move.title,from:slotLabel(move.date,{start:move.previousStart,end:move.previousStart+move.end-move.start}),to:slotLabel(move.date,move)})
+						}
+						if(diff.rows.length)choices.push({preview:diff,proposal})
+						}
+						append({text:result.summary||(choices.length?'Review the proposed schedule.':'Your schedule is already up to date.'),choices})
 					}else append({text:result.summary||'No schedule changes.',clarify:result.outcome==='clarify',instruction:instructionForApi})
 					return
 				}
@@ -187,17 +171,23 @@ export function AssistantDialog({ date, tasks, events, plan, project, accept, on
 			append({text:result.summary,insights:result.insights,preview:diff?.rows.length?diff:null,next,version:result.basePlanVersion})
 		} catch (failure) {
 			// Keep the failed request editable, without overwriting the next draft.
+			setMessages(prev => prev.filter(message => message !== pendingMessage))
 			setInstruction(draft=>draft || text)
+			const status = failure?.originalStatus ?? failure?.status
 			setError(
-				failure.status === 409
+				status === 409
 					? 'Your schedule changed. Try again to use the latest plan.'
-					: failure.status === 429
+					: status === 429
 						? 'Too many assistant requests. Wait a minute and try again.'
-						: failure.status === 504
+						: status === 504 || status === 'TIMEOUT_ERROR'
 							? 'The assistant took too long to answer. Please retry.'
-							: [400, 404, 502, 503].includes(failure.status)
+							: [400, 404, 500, 502, 503].includes(status)
 								? 'The planner assistant is unavailable right now. You can still use Replan day.'
-								: 'Could not reach the planner assistant. Please retry.',
+								: status === 'FETCH_ERROR'
+									? 'Could not reach the planner assistant. Check your connection and retry.'
+									: status === 401
+										? 'Your session expired. Sign in and try again.'
+										: 'Could not process the planning request. Please retry.',
 			)
 		}
 	}
@@ -215,6 +205,11 @@ export function AssistantDialog({ date, tasks, events, plan, project, accept, on
 					{messages.map((m,i)=><div className={chat.message} data-user={Boolean(m.user)} key={i}>
 						<small>{m.user?'You':'TaskMind AI'}</small>{m.text}
 						{!!m.insights?.length&&<details><summary>Day details</summary>{m.insights.map((v,k)=><p key={k}>{v.message}</p>)}</details>}
+						{m.choices?.map((choice,k)=><div key={k}>
+							{m.choices.length>1&&<strong>{k===0?'Keep requested time':'Use free time instead'}</strong>}
+							<ChangeCard preview={choice.preview} busy={busy} status={m.status||(i!==messages.length-1?'Earlier preview':null)}
+								onApply={()=>confirm(choice)} onDiscard={()=>mark('Discarded')}/>
+						</div>)}
 						{m.preview&&<ChangeCard preview={m.preview} busy={busy} status={m.status||(i!==messages.length-1?'Earlier preview':null)}
 							onApply={()=>confirm(m)} onDiscard={()=>mark('Discarded')}/>}
 					</div>)}
