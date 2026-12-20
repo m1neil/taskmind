@@ -12,7 +12,7 @@ export default function MyTasks({tasks, filter, setFilter, search, onAdd, rowPro
 			(filter==='Week' && day>=dayKey(first) && day<=dayKey(shiftDay(first,6))))
 	})
 	const rows = completed => list.filter(t => done(t)===completed).map(task => <TaskCard key={task.id} task={task} {...rowProps}/>)
-	return <section id="my-tasks" className={s.panel}>
+	return <section id="my-tasks" className={`${s.panel} ${s.tasksPanel}`}>
 		<div className={s.heading}><h2><i className="--icon-list-checks" /> My Tasks</h2><button className={s.primary} onClick={onAdd}>+ Add</button></div>
 		{onSearch && <input className={s.searchTasks} type="search" aria-label="Search tasks and tags" placeholder="Search tasks and tags" value={search} onChange={e=>onSearch(e.target.value)}/>}
 		<div className={s.filters}>{['All','Today','Week','Important'].map(f => <button key={f} aria-pressed={f===filter} onClick={() => setFilter(f)}>{f}</button>)}</div>

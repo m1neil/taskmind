@@ -184,6 +184,11 @@
 .event b {
 	margin-right: 6px;
 }
+.tasksPanel > .taskList {
+	flex: 1 1 0;
+	min-height: clamp(230px, 48vh, 620px);
+	max-height: none;
+}
 .taskList {
 	display: grid;
 	align-content: start;
