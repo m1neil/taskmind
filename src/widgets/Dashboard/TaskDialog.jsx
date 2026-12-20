@@ -128,7 +128,7 @@ export default function TaskDialog({ task, initialPrompt='', initialDate='', res
 			<section className={s.checklist}><h3>Subtasks · {task.subtasks.filter(t=>t.isCompleted).length}/{task.subtasks.length}</h3>
 			{task.subtasks.map(t=><div key={t.id}><Checkbox label={t.title} controlledChecked={t.isCompleted} disabled={busy} onChange={()=>run(()=>updateSub({id:t.id,body:{title:t.title,isCompleted:!t.isCompleted,position:t.position}}).unwrap())}/></div>)}</section>
 			<button className={s.suggestion} onClick={()=>{startEdit();setAi(true)}}><b>✧ AI Suggestion</b><span>Generate smaller steps for this task →</span></button>
-			<footer>{confirm?<><span>Delete this task?</span><Button disabled={busy} border text="Cancel" onClick={()=>setConfirm(false)}/><Button disabled={busy} text="Delete task" onClick={()=>run(async()=>{await remove({id:task.id}).unwrap();onClose()})}/></>:<>
+			<footer>{confirm?<><span>Delete this task?</span><Button disabled={busy} border text="Cancel" onClick={()=>setConfirm(false)}/><Button data-danger disabled={busy} text="Delete task" onClick={()=>run(async()=>{await remove({id:task.id}).unwrap();onClose()})}/></>:<>
 				<button className={s.danger} disabled={busy} onClick={()=>setConfirm(true)}>Delete</button><Button disabled={busy} border text="Edit" onClick={startEdit}/>
 				<Button disabled={busy} text={done(task)?'Reopen':'Mark Complete'} onClick={()=>run(async()=>{await update({id:task.id,body:{...taskBody(task),status:done(task)?0:2}}).unwrap();onClose()})}/></>}</footer>
 		</div>}

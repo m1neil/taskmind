@@ -80,7 +80,7 @@ export default function EventDialog({ event, date, hour, onClose }) {
 			<h3 style={{borderLeft:`4px solid ${event.color}`, paddingLeft:10}}>{event.title}</h3>
 			<p>{event.date} · {event.isAllDay ? 'All day' : `${clock(event.startTime)} – ${clock(event.endTime)}`}</p>
 			{confirm && <p>Delete this event?</p>}
-			<footer>{confirm ? <><Button border text="Cancel" disabled={busy} onClick={()=>setConfirm(false)}/><Button text="Delete event" disabled={busy} onClick={erase}/></> :
+			<footer>{confirm ? <><Button border text="Cancel" disabled={busy} onClick={()=>setConfirm(false)}/><Button data-danger text="Delete event" disabled={busy} onClick={erase}/></> :
 				<><Button border text="Delete" onClick={()=>setConfirm(true)}/><Button text="Edit" onClick={()=>setEditing(true)}/></>}</footer>
 		</>}
 		{error && <p role="alert">{error}</p>}

@@ -1,6 +1,12 @@
 @use "@/shared/styles/includes/startingImport.scss" as *;
 
 .button {
+	&[data-danger] {
+		--accent-color: #b42338;
+		--accent-color-hover: #c62c41;
+		color: white;
+		&:disabled { background-color: #702333; }
+	}
 	border-radius: toRem(10);
 	background-color: var(--accent-color);
 	min-height: toRem(48);

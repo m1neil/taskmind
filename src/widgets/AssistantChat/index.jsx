@@ -7,7 +7,7 @@ import { httpStatus } from '@/entities/assistant/sendChatMessage'
 import { useGetEventsQuery,useGetTasksQuery } from '@/entities/task'
 import Button from '@/widgets/form/Button'
 import Select from '@/widgets/form/Select'
-import { mentionedTasks, tasksByTitle } from './replyTasks'
+import { datedListTasks, mentionedTasks, tasksByTitle } from './replyTasks'
 import s from './chat.module.scss'
 import Proposal from './Proposal'
 
@@ -17,7 +17,7 @@ const TaskDialog=lazy(()=>import('@/widgets/Dashboard/TaskDialog'))
 const zone=()=>Intl.DateTimeFormat().resolvedOptions().timeZone
 const time=n=>`${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`
 const range=(a,b)=>`${time(a)}–${time(b)}`
-const reason=e=>({409:'This proposal is out of date. Ask for a new preview.',429:'Too many requests. Try again in a minute.',
+const reason=e=>({409:'This proposal is out of date. Ask for a new preview.',429:e?.data?.detail || 'Too many requests. Please try again later.',
 	502:'The assistant could not return a usable response. Please try again.',
 	503:'The assistant is unavailable right now.',504:'The assistant timed out. Please retry.'}[httpStatus(e)]??'The request could not be completed. Please retry.')
 
@@ -86,6 +86,16 @@ function Action({action,onOpen,onRefresh,refreshing,compact}) {
 	}
 	const applied=status==='applied'
 	const subtasks=kind==='add_subtasks'
+	if(kind==='delete_task')return <div className={s.card} data-kind={kind}>
+		<small>Delete task · {applied?'Deleted':status==='dismissed'?'Cancelled':stale?'Outdated':'Proposed'}</small>
+		<strong>{d.title}</strong>
+		{status==='proposed'&&<><span>This will delete this task and its subtasks.</span><div className={s.controls}>
+			<button disabled={app.isLoading||dis.isLoading} onClick={()=>run(dismiss(action.id))}>Cancel</button>
+			{stale?<Button text="New preview" disabled={refreshing} onClick={onRefresh}/>:
+				<button data-danger disabled={app.isLoading||dis.isLoading} onClick={()=>run(apply({actionIds:[action.id]}))}>Delete task</button>}
+		</div></>}
+		{error&&<small role="alert">{error}</small>}
+	</div>
 	return <div className={s.card} data-kind={kind}>
 		<small>{subtasks?'Subtasks':kind==='moveAll'?'Group schedule change':kind==='move'?'Schedule change':kind==='event'?'Calendar event':'Task'} · {applied?(subtasks?'Added':d.batch||kind==='move'?'Applied':'Created'):status==='dismissed'?'Dismissed':stale?'Outdated':'Proposed'}</small>
 		<strong>{d.title}</strong>
@@ -111,14 +121,14 @@ function Action({action,onOpen,onRefresh,refreshing,compact}) {
 function TurnActions({turn,compact,onOpen,refreshing,onRefresh}) {
 	const groups=new Map()
 	for(const a of turn.actions){
-		const key=a.status==='proposed' && ['task','event'].includes(a.kind)?a.kind:a.id
+		const key=a.status==='proposed' && ['task','event','delete_task'].includes(a.kind)?a.kind:a.id
 		if(!groups.has(key))groups.set(key,[])
 		groups.get(key).push(a)
 	}
 	return <div className={s.cards}>{Array.from(groups,([key,actions])=>{
 		const a=actions[0]
-		return a.status==='proposed' && ['add_subtasks','task','event'].includes(a.kind)
-			? <Proposal key={key} {...{actions,onRefresh,refreshing}} describeError={reason}/>
+		return a.status==='proposed' && ['add_subtasks','task','event','delete_task'].includes(a.kind)
+			? <Proposal key={key} {...{actions,onRefresh,refreshing,onOpen}} describeError={reason}/>
 			: <Action key={key} action={a} {...{onOpen,compact,refreshing,onRefresh}}/>
 	})}</div>
 }
@@ -161,7 +171,7 @@ function ChatWorkspace({account,compact,inputRef}) {
 		<button className={s.newChat} ref={thread?undefined:inputRef} onClick={add} disabled={busy||list.isLoading||list.isError}>{creating.isLoading?'Creating…':'+ New chat'}</button>
 		{thread&&<button className={s.deleteChat} onClick={()=>setConfirm(thread.id)} disabled={busy} aria-label="Delete selected chat">{deleting.isLoading?'Deleting…':'Delete'}</button>}
 		{confirm===thread?.id&&confirm&&<div className={s.deletePrompt}>Delete “{thread.title}” and its messages? Created tasks and events will stay.
-			<div className={s.controls}><Button text="Delete chat" disabled={busy} onClick={discard}/><button disabled={busy} onClick={()=>setConfirm(null)}>Cancel</button></div></div>}
+			<div className={s.controls}><Button data-danger text="Delete chat" disabled={busy} onClick={discard}/><button disabled={busy} onClick={()=>setConfirm(null)}>Cancel</button></div></div>}
 		{error&&<small role="alert">{error}</small>}
 	</div>
 	if(thread)return <Conversation key={thread.id} threadId={thread.id} {...{account,compact,inputRef,switcher}}/>
@@ -218,7 +228,8 @@ function Conversation({account,threadId,compact,inputRef,switcher}) {
 			{pages&&!history.hasNextPage&&<div className={s.bot}><small>TaskMind AI</small><p>Hello! Tell me what you need to accomplish. I can help you plan tasks, meetings, and your day.</p></div>}
 			{turns.map(t=>{
 				const linked=tasks.filter(task=>t.actions.some(a=>a.status==='applied'&&a.kind==='task'&&a.taskId===task.id))
-				const chips=[...new Set([...linked,...mentionedTasks(t.reply,titleIndex)])]
+				const references=datedListTasks(t,tasks)??mentionedTasks(t.reply,titleIndex)
+				const chips=[...new Set([...linked,...references])]
 				const actions=t.actions.filter(a=>!(a.kind==='task'&&a.status==='applied'&&linked.some(task=>task.id===a.taskId)))
 				return <div className={s.turn} key={t.id}>
 				<div className={s.user}><small>You</small><p>{t.text}</p></div>
